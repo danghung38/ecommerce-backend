@@ -1,0 +1,77 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api/v1
+
+app:
+  frontend-url: http://localhost:5173
+  admin:
+    password: ${APP_ADMIN_PASSWORD}
+    full-name: ${APP_ADMIN_FULL_NAME}
+    email: ${APP_ADMIN_EMAIL}
+    phone-number: ${APP_ADMIN_PHONE_NUMBER}
+
+spring:
+  profiles:
+    active: dev
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 11MB
+      file-size-threshold: 2KB
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+  flyway:
+    enabled: ${SPRING_FLYWAY_ENABLED:true}
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+    clean-disabled: true
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      database: 0
+      connect-timeout: 2s
+      timeout: 2000ms
+  brevo:
+    api-key: ${BREVO_API_KEY}
+    from-email: ${BREVO_FROM_EMAIL}
+    from-name: Ecommerce
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+jwt:
+  signerKey: ${JWT_KEY}
+  valid-duration: 1
+  refreshable-duration: 168
+
+openapi:
+  service:
+    api-docs: ecommerce-service
+    server: http://localhost:8080/api/v1
+    title: Ecommerce Service
+    version: 1.0.0
+
+aws:
+  s3:
+    secret-key: ${S3_SECRET_KEY}
+    access-key: ${S3_ACCESS_KEY}
+    bucket-name: ${S3_BUCKET_NAME}
+    base-prefix: ${S3_BASE_PREFIX}

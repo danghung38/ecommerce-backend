@@ -1,0 +1,9 @@
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+
+logging:
+  level:
+    root: info
+    org.hibernate.SQL: warn
