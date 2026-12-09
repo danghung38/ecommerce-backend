@@ -11,5 +11,5 @@ public record UserResponse(
         String email,
         String phone,
         String fullName,
-        boolean active,
+        Boolean isActive,
         Set<RoleName> roles) {}

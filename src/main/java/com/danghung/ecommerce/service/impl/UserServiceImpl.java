@@ -83,7 +83,7 @@ public class UserServiceImpl implements UserService {
         return userMapper.toResponse(
                 user,
                 userRoleRepository.findByUser_Id(user.getId()).stream()
-                        .filter(link -> !link.isDeleted() && !link.getRole().isDeleted())
+                        .filter(link -> !link.getDeleted() && !link.getRole().getDeleted())
                         .map(link -> link.getRole().getName())
                         .collect(Collectors.toSet()));
     }
@@ -96,7 +96,7 @@ public class UserServiceImpl implements UserService {
         return userMapper.toResponse(
                 user,
                 userRoleRepository.findByUser_Id(user.getId()).stream()
-                        .filter(link -> !link.isDeleted() && !link.getRole().isDeleted())
+                        .filter(link -> !link.getDeleted() && !link.getRole().getDeleted())
                         .map(link -> link.getRole().getName())
                         .collect(Collectors.toSet()));
     }
@@ -118,17 +118,17 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void verifyEmail(String email, String otp) {
         User user = byEmail(email);
-        if (user.isActive()) {
+        if (user.getIsActive()) {
             throw new AppException(ErrorCode.ALREADY_VERIFIED);
         }
         consumeVerification(user, VerifyType.REGISTER, otp);
-        user.setActive(true);
+        user.setIsActive(true);
     }
 
     @Override
     public void resendVerification(String email) {
         User user = byEmail(email);
-        if (user.isActive()) {
+        if (user.getIsActive()) {
             throw new AppException(ErrorCode.ALREADY_VERIFIED);
         }
         sendVerification(user, VerifyType.REGISTER);
@@ -139,7 +139,7 @@ public class UserServiceImpl implements UserService {
     public void forgotPassword(String email) {
         userRepository
                 .findByEmailIgnoreCase(email.trim())
-                .filter(user -> !user.isDeleted() && user.isActive() && !user.isBlocked())
+                .filter(user -> !user.getDeleted() && user.getIsActive() && !user.getIsBlocked())
                 .ifPresent(user -> sendVerification(user, VerifyType.RESET_PASSWORD));
     }
 
@@ -147,10 +147,10 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void resetPassword(ResetPasswordRequest request) {
         User user = byEmail(request.email());
-        if (user.isBlocked()) {
+        if (user.getIsBlocked()) {
             throw new AppException(ErrorCode.ACCOUNT_BANNED);
         }
-        if (!user.isActive()) {
+        if (!user.getIsActive()) {
             throw new AppException(ErrorCode.ACCOUNT_NOT_VERIFIED);
         }
         consumeVerification(user, VerifyType.RESET_PASSWORD, request.otp());
@@ -160,7 +160,7 @@ public class UserServiceImpl implements UserService {
     private User byEmail(String email) {
         return userRepository
                 .findByEmailIgnoreCase(email.trim())
-                .filter(user -> !user.isDeleted())
+                .filter(user -> !user.getDeleted())
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
     }
 
