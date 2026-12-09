@@ -35,9 +35,9 @@ public class User extends BaseEntity {
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default
-    boolean isActive = false;
+    Boolean isActive = false;
 
     @Column(name = "is_blocked", nullable = false)
     @Builder.Default
-    boolean isBlocked = false;
+    Boolean isBlocked = false;
 }

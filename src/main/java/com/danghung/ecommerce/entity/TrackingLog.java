@@ -38,5 +38,5 @@ public class TrackingLog extends BaseEntity {
 
     @Column(name = "is_notified", nullable = false)
     @Builder.Default
-    boolean isNotified = false;
+    Boolean isNotified = false;
 }

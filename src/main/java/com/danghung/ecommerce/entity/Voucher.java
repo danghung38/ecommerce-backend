@@ -56,5 +56,5 @@ public class Voucher extends BaseEntity {
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default
-    boolean isActive = false;
+    Boolean isActive = false;
 }

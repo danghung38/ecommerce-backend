@@ -42,5 +42,5 @@ public class Address extends BaseEntity {
 
     @Column(name = "is_default", nullable = false)
     @Builder.Default
-    boolean isDefault = false;
+    Boolean isDefault = false;
 }

@@ -34,5 +34,5 @@ public class Carrier extends BaseEntity {
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default
-    boolean isActive = true;
+    Boolean isActive = true;
 }

@@ -25,7 +25,7 @@ public class Category extends BaseEntity {
     @JoinColumn(name = "parent_id", nullable = true, foreignKey = @ForeignKey(name = "fk_categories_parent"))
     Category parent;
 
-    @Column(name = "name", length = 150, nullable = false, unique = true)
+    @Column(name = "name", length = 150, nullable = false)
     String name;
 
     @Column(name = "description", columnDefinition = "text")
@@ -33,5 +33,5 @@ public class Category extends BaseEntity {
 
     @Column(name = "is_active", nullable = false)
     @Builder.Default
-    boolean isActive = true;
+    Boolean isActive = true;
 }

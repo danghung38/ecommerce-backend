@@ -35,7 +35,7 @@ public abstract class BaseEntity implements Serializable {
     String id;
 
     @Column(name = "deleted", nullable = false)
-    boolean deleted = false;
+    Boolean deleted = false;
 
     @CreationTimestamp(source = SourceType.DB)
     @Column(name = "created_at", nullable = false, updatable = false)
