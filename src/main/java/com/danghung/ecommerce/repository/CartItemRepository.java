@@ -16,4 +16,7 @@ public interface CartItemRepository extends JpaRepository<CartItem, String> {
 
     @EntityGraph(attributePaths = {"productVariant.product"})
     Optional<CartItem> findByIdAndCart_IdAndDeletedFalse(String id, String cartId);
+
+    @EntityGraph(attributePaths = {"productVariant.product"})
+    Optional<CartItem> findByCart_IdAndProductVariant_Id(String cartId, String productVariantId);
 }

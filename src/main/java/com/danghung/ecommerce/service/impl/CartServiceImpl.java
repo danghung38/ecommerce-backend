@@ -1,11 +1,13 @@
 package com.danghung.ecommerce.service.impl;
 
+import com.danghung.ecommerce.dto.request.AddToCartRequest;
 import com.danghung.ecommerce.dto.request.UpdateCartItemRequest;
 import com.danghung.ecommerce.dto.response.CartItemResponse;
 import com.danghung.ecommerce.dto.response.CartResponse;
 import com.danghung.ecommerce.entity.Cart;
 import com.danghung.ecommerce.entity.CartItem;
 import com.danghung.ecommerce.entity.Inventory;
+import com.danghung.ecommerce.entity.Product;
 import com.danghung.ecommerce.entity.ProductVariant;
 import com.danghung.ecommerce.exception.AppException;
 import com.danghung.ecommerce.exception.ErrorCode;
@@ -13,6 +15,7 @@ import com.danghung.ecommerce.mapper.CartMapper;
 import com.danghung.ecommerce.repository.CartItemRepository;
 import com.danghung.ecommerce.repository.CartRepository;
 import com.danghung.ecommerce.repository.InventoryRepository;
+import com.danghung.ecommerce.repository.ProductVariantRepository;
 import com.danghung.ecommerce.service.itf.CartService;
 import com.danghung.ecommerce.utils.CurrentUserProvider;
 import lombok.AccessLevel;
@@ -33,8 +36,52 @@ public class CartServiceImpl implements CartService {
     CartRepository cartRepository;
     CartItemRepository cartItemRepository;
     InventoryRepository inventoryRepository;
+    ProductVariantRepository productVariantRepository;
     CurrentUserProvider currentUserProvider;
     CartMapper cartMapper;
+
+    @Override
+    @Transactional
+    public CartItemResponse addToCart(AddToCartRequest request) {
+        var user = currentUserProvider.getCurrentUser();
+        Cart cart = cartRepository.findByUserIdForUpdate(user.getId())
+                                  .orElseGet(() -> cartRepository.saveAndFlush(Cart.builder()
+                                                                                   .user(user)
+                                                                                   .build()));
+
+        ProductVariant variant = productVariantRepository.findByIdAndDeletedFalse(request.productVariantId())
+                                                         .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_VARIANT_NOT_FOUND));
+        Product product = variant.getProduct();
+
+        if (!Boolean.TRUE.equals(variant.getIsActive())
+                || Boolean.TRUE.equals(product.getDeleted())
+                || !Boolean.TRUE.equals(product.getIsActive())) {
+            throw new AppException(ErrorCode.PRODUCT_UNAVAILABLE);
+        }
+
+        Inventory inventory = inventoryRepository.findByProductVariant_Id(variant.getId())
+                                                 .orElseThrow(() -> new AppException(ErrorCode.INSUFFICIENT_STOCK));
+        CartItem item = cartItemRepository.findByCart_IdAndProductVariant_Id(cart.getId(), variant.getId())
+                                          .orElse(null);
+
+        long quantity = request.quantity();
+        if (item != null && !Boolean.TRUE.equals(item.getDeleted())) {
+            quantity += item.getQuantity();
+        }
+        if (quantity > inventory.getQuantityInStock()) {
+            throw new AppException(ErrorCode.INSUFFICIENT_STOCK);
+        }
+
+        if (item == null) {
+            item = CartItem.builder()
+                           .cart(cart)
+                           .productVariant(variant)
+                           .build();
+        }
+        item.setDeleted(false);
+        item.setQuantity((int) quantity);
+        return cartMapper.toResponse(cartItemRepository.save(item), inventory.getQuantityInStock(), true);
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -104,6 +151,16 @@ public class CartServiceImpl implements CartService {
 
         item.setQuantity(request.quantity());
         return cartMapper.toResponse(item, inventory.getQuantityInStock(), true);
+    }
+
+    @Override
+    @Transactional
+    public void removeItem(String cartItemId) {
+        Cart cart = cartRepository.findByUserIdForUpdate(currentUserProvider.getCurrentUserId())
+                .orElseThrow(() -> new AppException(ErrorCode.CART_NOT_FOUND));
+        CartItem item = cartItemRepository.findByIdAndCart_IdAndDeletedFalse(cartItemId, cart.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
+        item.setDeleted(true);
     }
 
     private boolean isActive(CartItem item) {
