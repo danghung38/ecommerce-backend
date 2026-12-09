@@ -1,5 +1,15 @@
 package com.danghung.ecommerce.dto.response;
+
 import com.danghung.ecommerce.enums.RoleName;
+import lombok.Builder;
+
 import java.util.Set;
-public record UserResponse(String id, String email, String phone, String fullName,
-                           boolean active, Set<RoleName> roles) {}
+
+@Builder
+public record UserResponse(
+        String id,
+        String email,
+        String phone,
+        String fullName,
+        boolean active,
+        Set<RoleName> roles) {}
