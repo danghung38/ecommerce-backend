@@ -89,6 +89,7 @@ public enum ErrorCode {
     VOUCHER_NOT_FOUND(1400, "Voucher not found", HttpStatus.NOT_FOUND),
     VOUCHER_NOT_AVAILABLE(1401, "Voucher is inactive, expired or has reached its usage limit", HttpStatus.BAD_REQUEST),
     VOUCHER_MIN_ORDER_NOT_MET(1402, "Order amount does not meet the voucher minimum", HttpStatus.BAD_REQUEST),
+    VOUCHER_CODE_EXISTED(1403, "Voucher code already exists", HttpStatus.CONFLICT),
     ORDER_TOTAL_EXCEEDED(1500, "Order amount exceeds the supported limit", HttpStatus.BAD_REQUEST),
 
     CATEGORY_NOT_FOUND(1600, "Category not found", HttpStatus.NOT_FOUND),
