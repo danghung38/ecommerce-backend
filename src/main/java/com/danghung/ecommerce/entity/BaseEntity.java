@@ -1,11 +1,6 @@
 package com.danghung.ecommerce.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.EntityListeners;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
@@ -52,4 +47,11 @@ public abstract class BaseEntity implements Serializable {
     @LastModifiedBy
     @Column(name = "updated_by", length = 36, nullable = false)
     String updatedBy;
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.deleted == null) {
+            this.deleted = false;
+        }
+    }
 }
