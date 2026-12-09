@@ -32,13 +32,13 @@ public class CurrentUserProvider {
     public User getCurrentUser() {
         String userId = getCurrentUserId();
         User user = userRepository.findById(userId)
-                                  .filter(found -> !found.isDeleted())
+                                  .filter(found -> !found.getDeleted())
                                   .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        if (user.isBlocked()) {
+        if (user.getIsBlocked()) {
             throw new AppException(ErrorCode.ACCOUNT_BANNED);
         }
-        if (!user.isActive()) {
+        if (!user.getIsActive()) {
             throw new AppException(ErrorCode.ACCOUNT_NOT_VERIFIED);
         }
         return user;
