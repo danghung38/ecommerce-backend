@@ -41,6 +41,7 @@ public enum ErrorCode {
     UNSUPPORTED_MEDIA_TYPE(1022, "Unsupported media type", HttpStatus.UNSUPPORTED_MEDIA_TYPE),
     NOT_ACCEPTABLE(1023, "Requested response media type is not available", HttpStatus.NOT_ACCEPTABLE),
     DATA_CONFLICT(1024, "Data conflicts with existing records", HttpStatus.CONFLICT),
+    INVALID_NON_NEGATIVE(1025, "Value must be zero or greater", HttpStatus.BAD_REQUEST),
 
     UNAUTHENTICATED(1100, "Unauthenticated", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(1101, "You do not have permission", HttpStatus.FORBIDDEN),
@@ -76,6 +77,26 @@ public enum ErrorCode {
     PASSWORD_NOT_CREATED(1226, "Password has not been created for this account", HttpStatus.BAD_REQUEST),
     CURRENT_PASSWORD_INCORRECT(1227, "Current password is incorrect", HttpStatus.BAD_REQUEST),
     NEW_PASSWORD_MUST_BE_DIFFERENT(1228, "New password must be different from the current password", HttpStatus.BAD_REQUEST),
+
+    PRODUCT_UNAVAILABLE(1300, "Product variant is unavailable", HttpStatus.CONFLICT),
+    INSUFFICIENT_STOCK(1301, "Some items are unavailable or do not have enough stock", HttpStatus.CONFLICT),
+    CART_NOT_FOUND(1302, "Cart not found", HttpStatus.NOT_FOUND),
+    CART_ITEM_NOT_FOUND(1303, "Cart item not found", HttpStatus.NOT_FOUND),
+    INVALID_CART_SELECTION(1304, "Select distinct items from your own cart", HttpStatus.BAD_REQUEST),
+    ADDRESS_NOT_FOUND(1305, "Address not found for the current user", HttpStatus.NOT_FOUND),
+    CARRIER_NOT_AVAILABLE(1306, "Carrier is unavailable", HttpStatus.BAD_REQUEST),
+    TOO_MANY_CART_ITEMS(1307, "Select at most 100 cart items", HttpStatus.BAD_REQUEST),
+    VOUCHER_NOT_FOUND(1400, "Voucher not found", HttpStatus.NOT_FOUND),
+    VOUCHER_NOT_AVAILABLE(1401, "Voucher is inactive, expired or has reached its usage limit", HttpStatus.BAD_REQUEST),
+    VOUCHER_MIN_ORDER_NOT_MET(1402, "Order amount does not meet the voucher minimum", HttpStatus.BAD_REQUEST),
+    ORDER_TOTAL_EXCEEDED(1500, "Order amount exceeds the supported limit", HttpStatus.BAD_REQUEST),
+
+    CATEGORY_NOT_FOUND(1600, "Category not found", HttpStatus.NOT_FOUND),
+    CATEGORY_NAME_EXISTED(1601, "Category name already exists", HttpStatus.CONFLICT),
+    PRODUCT_NOT_FOUND(1602, "Product not found", HttpStatus.NOT_FOUND),
+    PRODUCT_VARIANT_NOT_FOUND(1603, "Product variant not found", HttpStatus.NOT_FOUND),
+    PRODUCT_SKU_EXISTED(1604, "Product variant SKU already exists", HttpStatus.CONFLICT),
+    INVENTORY_ALREADY_EXISTS(1605, "Inventory already exists for this product variant", HttpStatus.CONFLICT),
 
     FILE_TOO_LARGE(1802, "File size exceeds allowed limit", HttpStatus.PAYLOAD_TOO_LARGE);
 

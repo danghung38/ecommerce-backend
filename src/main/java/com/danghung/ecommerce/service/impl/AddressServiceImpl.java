@@ -1,0 +1,62 @@
+package com.danghung.ecommerce.service.impl;
+
+import com.danghung.ecommerce.dto.request.CreateAddressRequest;
+import com.danghung.ecommerce.dto.response.AddressResponse;
+import com.danghung.ecommerce.entity.Address;
+import com.danghung.ecommerce.entity.User;
+import com.danghung.ecommerce.exception.AppException;
+import com.danghung.ecommerce.exception.ErrorCode;
+import com.danghung.ecommerce.mapper.AddressMapper;
+import com.danghung.ecommerce.repository.AddressRepository;
+import com.danghung.ecommerce.service.itf.AddressService;
+import com.danghung.ecommerce.utils.CurrentUserProvider;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class AddressServiceImpl implements AddressService {
+
+    CurrentUserProvider currentUserProvider;
+    AddressRepository addressRepository;
+    AddressMapper addressMapper;
+
+    @Override
+    @Transactional
+    public AddressResponse createAddress(CreateAddressRequest request) {
+        User currentUser = currentUserProvider.getCurrentUser();
+        var currentDefault = addressRepository.findByUser_IdAndIsDefaultTrueAndDeletedFalse(currentUser.getId());
+
+        boolean isDefault = currentDefault.isEmpty() || Boolean.TRUE.equals(request.isDefault());
+        if (isDefault) {
+            currentDefault.ifPresent(a -> a.setIsDefault(false));
+        }
+
+        Address address = addressMapper.toEntity(request);
+        address.setUser(currentUser);
+        address.setIsDefault(isDefault);
+
+        return addressMapper.toResponse(addressRepository.save(address));
+    }
+
+    @Override
+    @Transactional
+    public AddressResponse setDefaultAddress(String addressId) {
+        User currentUser = currentUserProvider.getCurrentUser();
+
+        Address address = addressRepository.findByIdAndUser_IdAndDeletedFalse(addressId, currentUser.getId())
+                                           .orElseThrow(() -> new AppException(ErrorCode.ADDRESS_NOT_FOUND));
+
+        if (!Boolean.TRUE.equals(address.getIsDefault())) {
+            addressRepository.findByUser_IdAndIsDefaultTrueAndDeletedFalse(currentUser.getId())
+                             .ifPresent(old -> old.setIsDefault(false));
+            address.setIsDefault(true);
+        }
+
+        return addressMapper.toResponse(address);
+    }
+}
