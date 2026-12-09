@@ -68,7 +68,7 @@ create table addresses (
 create table categories (
     id varchar(36) primary key,
     parent_id varchar(36) null,
-    name varchar(150) not null unique,
+    name varchar(150) not null,
     description text null,
     is_active tinyint(1) not null default 1,
 
