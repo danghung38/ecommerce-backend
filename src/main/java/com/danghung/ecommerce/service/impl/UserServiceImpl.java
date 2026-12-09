@@ -93,12 +93,18 @@ public class UserServiceImpl implements UserService {
     public UserResponse update(UpdateProfileRequest request) {
         User user = currentUserProvider.getCurrentUser();
         userMapper.update(request, user);
-        return userMapper.toResponse(
-                user,
-                userRoleRepository.findByUser_Id(user.getId()).stream()
-                        .filter(link -> !link.getDeleted() && !link.getRole().getDeleted())
-                        .map(link -> link.getRole().getName())
-                        .collect(Collectors.toSet()));
+
+        if (request.fullName() != null) {
+            user.setFullName(request.fullName().trim());
+        }
+
+        Set<RoleName> roles = userRoleRepository.findByUser_Id(user.getId()).stream()
+                                                .filter(link -> !Boolean.TRUE.equals(link.getDeleted())
+                                                        && !Boolean.TRUE.equals(link.getRole().getDeleted()))
+                                                .map(link -> link.getRole().getName())
+                                                .collect(Collectors.toSet());
+
+        return userMapper.toResponse(user, roles);
     }
 
     @Override
