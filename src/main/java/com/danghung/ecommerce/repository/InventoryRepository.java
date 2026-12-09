@@ -11,6 +11,7 @@ import java.util.Optional;
 public interface InventoryRepository extends JpaRepository<Inventory, String> {
     boolean existsByProductVariant_Id(String productVariantId);
 
+    Optional<Inventory> findByProductVariant_Id(String productVariantId);
 
     @EntityGraph(attributePaths = "productVariant")
     List<Inventory> findByProductVariant_IdIn(Collection<String> variantIds);
