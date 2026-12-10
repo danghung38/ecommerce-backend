@@ -28,7 +28,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -93,7 +92,7 @@ public class OrderServiceImpl implements OrderService {
             orderItems.add(orderMapper.toOrderItem(item, order));
         }
         if (order.getVoucher() != null) {
-            order.getVoucher().setUsedCount(order.getVoucher().getUsedCount() + 1);
+            order.getVoucher().incrementUsedCount();
         }
         List<OrderItem> savedItems = orderItemRepository.saveAll(orderItems);
         cartService.removeItems(checkout.cartItems());
@@ -104,15 +103,11 @@ public class OrderServiceImpl implements OrderService {
 
     private Checkout checkout(OrderSummaryRequest request, boolean forUpdate) {
         String userId = currentUserProvider.getCurrentUserId();
-        if (new HashSet<>(request.cartItemIds()).size() != request.cartItemIds().size()) {
-            throw new AppException(ErrorCode.INVALID_CART_SELECTION);
-        }
-
         Cart cart = (forUpdate
                         ? cartRepository.findByUserIdForUpdate(userId)
                         : cartRepository.findByUser_Id(userId)).orElseThrow(() -> new AppException(ErrorCode.CART_NOT_FOUND));
 
-        User user = currentUserProvider.getCurrentUser();
+        User user = cart.getUser();
         List<CartItem> cartItems = cartItemRepository
                 .findByCart_IdAndIdInAndDeletedFalseOrderById(cart.getId(), request.cartItemIds());
 
@@ -130,24 +125,19 @@ public class OrderServiceImpl implements OrderService {
                                            .map(item -> item.getProductVariant().getId())
                                            .toList();
         List<Inventory> stock = forUpdate
-                        ? inventoryRepository.findAllForUpdate(variantIds)
-                        : inventoryRepository.findByProductVariant_IdIn(variantIds);
+                ? inventoryRepository.findAllForUpdate(variantIds)
+                : inventoryRepository.findByProductVariant_IdIn(variantIds);
         Map<String, Inventory> inventories = stock.stream()
-                            .collect(Collectors.toMap(
-                                     inventory -> inventory.getProductVariant().getId(),
-                                     inventory -> inventory));
+                .collect(Collectors.toMap(
+                        inventory -> inventory.getProductVariant().getId(),
+                        inventory -> inventory));
         List<CartItemResponse> items = cartItems.stream()
                          .map(item -> {
                              ProductVariant variant = item.getProductVariant();
                              Inventory inventory = inventories.get(variant.getId());
                              int quantityInStock =
                                      inventory == null ? 0 : inventory.getQuantityInStock();
-                             boolean available =
-                                     !variant.getDeleted()
-                                             && variant.getIsActive()
-                                             && !variant.getProduct().getDeleted()
-                                             && variant.getProduct().getIsActive()
-                                             && item.getQuantity() <= quantityInStock;
+                             boolean available = variant.isAvailableFor(item.getQuantity(), quantityInStock);
                              return cartMapper.toResponse(item, quantityInStock, available);
                          }).toList();
 
@@ -169,25 +159,24 @@ public class OrderServiceImpl implements OrderService {
             throw new AppException(ErrorCode.ORDER_TOTAL_EXCEEDED);
         }
 
-        String shippingAddress = String.join(", ", address.getAddressLine(), address.getWard(), address.getProvince());
-        if (shippingAddress.length() > 500) {
+        if (address.getFullAddress().length() > 500) {
             throw new AppException(ErrorCode.INVALID_REQUEST, "Shipping address must not exceed 500 characters");
         }
 
         Order order = Order.builder()
-                     .user(user)
-                     .voucher(voucher)
-                     .carrier(carrier)
-                     .recipientName(address.getRecipientName())
-                     .recipientPhone(address.getRecipientPhone())
-                     .shippingAddress(shippingAddress)
-                     .voucherCode(voucher == null ? null : voucher.getCode())
-                     .estimatedDeliveryAt(LocalDateTime.now().plusDays(carrier.getEstimatedDays()))
-                     .subtotalAmount(subtotal)
-                     .discountAmount(discount)
-                     .shippingFee(carrier.getBaseFee())
-                     .grandTotal(total)
-                     .build();
+                .user(user)
+                .voucher(voucher)
+                .carrier(carrier)
+                .recipientName(address.getRecipientName())
+                .recipientPhone(address.getRecipientPhone())
+                .shippingAddress(address.getFullAddress())
+                .voucherCode(voucher == null ? null : voucher.getCode())
+                .estimatedDeliveryAt(LocalDateTime.now().plusDays(carrier.getEstimatedDays()))
+                .subtotalAmount(subtotal)
+                .discountAmount(discount)
+                .shippingFee(carrier.getBaseFee())
+                .grandTotal(total)
+                .build();
 
         return new Checkout(order, cartItems, inventories, items);
     }
