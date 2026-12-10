@@ -69,6 +69,7 @@ public enum ErrorCode {
     INVALID_NAME(1215, "Name cannot be left blank", HttpStatus.BAD_REQUEST),
     INVALID_PHONE_NUMBER(1216, "Enter correct phone number format", HttpStatus.BAD_REQUEST),
     INVALID_EMAIL(1217, "Enter correct email format", HttpStatus.BAD_REQUEST),
+    INVALID_PASSWORD_FORMAT(1218, "Password must contain at least one letter and one number", HttpStatus.BAD_REQUEST),
     USER_ALREADY_HAS_ROLE(1221, "User already has the specified role", HttpStatus.CONFLICT),
     USER_DOES_NOT_HAVE_ROLE(1222, "User does not have the specified role", HttpStatus.BAD_REQUEST),
     USER_MUST_HAVE_AT_LEAST_ONE_ROLE(1223, "User must have at least one role", HttpStatus.BAD_REQUEST),
