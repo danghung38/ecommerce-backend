@@ -7,7 +7,6 @@ import com.danghung.ecommerce.dto.response.CartResponse;
 import com.danghung.ecommerce.entity.Cart;
 import com.danghung.ecommerce.entity.CartItem;
 import com.danghung.ecommerce.entity.Inventory;
-import com.danghung.ecommerce.entity.Product;
 import com.danghung.ecommerce.entity.ProductVariant;
 import com.danghung.ecommerce.exception.AppException;
 import com.danghung.ecommerce.exception.ErrorCode;
@@ -51,11 +50,7 @@ public class CartServiceImpl implements CartService {
 
         ProductVariant variant = productVariantRepository.findByIdAndDeletedFalse(request.productVariantId())
                                                          .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_VARIANT_NOT_FOUND));
-        Product product = variant.getProduct();
-
-        if (!Boolean.TRUE.equals(variant.getIsActive())
-                || Boolean.TRUE.equals(product.getDeleted())
-                || !Boolean.TRUE.equals(product.getIsActive())) {
+        if (!variant.isActiveForSale()) {
             throw new AppException(ErrorCode.PRODUCT_UNAVAILABLE);
         }
 
@@ -113,7 +108,8 @@ public class CartServiceImpl implements CartService {
         List<CartItemResponse> responses = items.stream()
                                                 .map(item -> {
                                                     int quantityInStock = stockMap.getOrDefault(item.getProductVariant().getId(), 0);
-                                                    boolean available = isActive(item) && item.getQuantity() <= quantityInStock;
+                                                    boolean available = item.getProductVariant()
+                                                            .isAvailableFor(item.getQuantity(), quantityInStock);
                                                     return cartMapper.toResponse(item, quantityInStock, available);
                                                 })
                                                 .toList();
@@ -138,7 +134,7 @@ public class CartServiceImpl implements CartService {
         CartItem item = cartItemRepository.findByIdAndCart_IdAndDeletedFalse(cartItemId, cart.getId())
                                           .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
 
-        if (!isActive(item)) {
+        if (!item.getProductVariant().isActiveForSale()) {
             throw new AppException(ErrorCode.PRODUCT_UNAVAILABLE);
         }
 
@@ -174,13 +170,5 @@ public class CartServiceImpl implements CartService {
     public void removeAllItems() {
         cartRepository.findByUserIdForUpdate(currentUserProvider.getCurrentUserId())
                 .ifPresent(cart -> removeItems(cartItemRepository.findByCart_IdAndDeletedFalse(cart.getId())));
-    }
-
-    private boolean isActive(CartItem item) {
-        ProductVariant variant = item.getProductVariant();
-        return !Boolean.TRUE.equals(variant.getDeleted())
-                && Boolean.TRUE.equals(variant.getIsActive())
-                && !Boolean.TRUE.equals(variant.getProduct().getDeleted())
-                && Boolean.TRUE.equals(variant.getProduct().getIsActive());
     }
 }
