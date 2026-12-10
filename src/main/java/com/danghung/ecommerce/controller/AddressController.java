@@ -13,6 +13,8 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/addresses")
 @RequiredArgsConstructor
@@ -20,6 +22,15 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Addresses", description = "User address management")
 public class AddressController {
     AddressService addressService;
+
+    @Operation(summary = "Get my saved delivery addresses")
+    @GetMapping
+    public ApiResponse<List<AddressResponse>> getMyAddresses() {
+        return ApiResponse.<List<AddressResponse>>builder()
+                .message("Addresses retrieved successfully")
+                .result(addressService.getMyAddresses())
+                .build();
+    }
 
     @Operation(
             summary = "Create a delivery address",

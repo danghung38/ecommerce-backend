@@ -16,6 +16,8 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -24,6 +26,16 @@ public class AddressServiceImpl implements AddressService {
     CurrentUserProvider currentUserProvider;
     AddressRepository addressRepository;
     AddressMapper addressMapper;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AddressResponse> getMyAddresses() {
+        return addressRepository.findByUser_IdAndDeletedFalseOrderByIsDefaultDescCreatedAtDesc(
+                        currentUserProvider.getCurrentUserId())
+                .stream()
+                .map(addressMapper::toResponse)
+                .toList();
+    }
 
     @Override
     @Transactional

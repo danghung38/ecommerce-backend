@@ -100,6 +100,7 @@ public enum ErrorCode {
     PRODUCT_VARIANT_NOT_FOUND(1603, "Product variant not found", HttpStatus.NOT_FOUND),
     PRODUCT_SKU_EXISTED(1604, "Product variant SKU already exists", HttpStatus.CONFLICT),
     INVENTORY_ALREADY_EXISTS(1605, "Inventory already exists for this product variant", HttpStatus.CONFLICT),
+    INVENTORY_NOT_FOUND(1606, "Inventory not found for this product variant", HttpStatus.NOT_FOUND),
 
     FILE_TOO_LARGE(1802, "File size exceeds allowed limit", HttpStatus.PAYLOAD_TOO_LARGE);
 
