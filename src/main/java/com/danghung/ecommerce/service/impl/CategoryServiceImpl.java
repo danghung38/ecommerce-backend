@@ -8,6 +8,7 @@ import com.danghung.ecommerce.exception.ErrorCode;
 import com.danghung.ecommerce.mapper.CategoryMapper;
 import com.danghung.ecommerce.repository.CategoryRepository;
 import com.danghung.ecommerce.service.itf.CategoryService;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -20,6 +21,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class CategoryServiceImpl implements CategoryService {
     CategoryRepository categoryRepository;
     CategoryMapper categoryMapper;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<CategoryResponse> getAllActive() {
+        return categoryRepository.findByDeletedFalseAndIsActiveTrueOrderByNameAsc().stream()
+                .map(categoryMapper::toResponse)
+                .toList();
+    }
 
     @Override
     @Transactional
