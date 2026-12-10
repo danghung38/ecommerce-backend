@@ -57,4 +57,8 @@ public class Voucher extends BaseEntity {
     @Column(name = "is_active", nullable = false)
     @Builder.Default
     Boolean isActive = false;
+
+    public void incrementUsedCount() {
+        usedCount = usedCount == null ? 1 : usedCount + 1;
+    }
 }
