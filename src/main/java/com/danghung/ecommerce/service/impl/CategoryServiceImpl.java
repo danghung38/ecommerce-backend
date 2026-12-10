@@ -12,6 +12,7 @@ import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +25,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('ADMIN')")
     public List<CategoryResponse> getAllActive() {
         return categoryRepository.findByDeletedFalseAndIsActiveTrueOrderByNameAsc().stream()
                 .map(categoryMapper::toResponse)
@@ -32,6 +34,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public CategoryResponse create(CreateCategoryRequest request) {
         if (categoryRepository.existsByNameAndDeletedFalse(request.name())) {
             throw new AppException(ErrorCode.CATEGORY_NAME_EXISTED);

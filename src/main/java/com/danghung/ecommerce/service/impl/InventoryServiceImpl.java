@@ -11,6 +11,7 @@ import com.danghung.ecommerce.service.itf.InventoryService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +24,7 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public InventoryResponse updateStock(String productVariantId, UpdateInventoryRequest request) {
         Inventory inventory = inventoryRepository.findByProductVariantIdForUpdate(productVariantId)
                 .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOT_FOUND));

@@ -11,7 +11,6 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -24,7 +23,6 @@ public class InventoryController {
 
     @Operation(summary = "Update stock quantity for a product variant")
     @PatchMapping("/{productVariantId}/inventory")
-    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<InventoryResponse> updateStock(
             @PathVariable String productVariantId,
             @RequestBody @Valid UpdateInventoryRequest request) {

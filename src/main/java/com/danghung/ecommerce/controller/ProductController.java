@@ -18,7 +18,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -59,7 +58,6 @@ public class ProductController {
     @Operation(summary = "Create a product with its thumbnail object key")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<ProductResponse> create(@RequestBody @Valid CreateProductRequest request) {
         return ApiResponse.<ProductResponse>builder()
                 .code(HttpStatus.CREATED.value())
