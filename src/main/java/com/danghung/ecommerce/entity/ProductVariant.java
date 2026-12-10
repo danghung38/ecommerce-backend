@@ -9,8 +9,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "product_variants")
@@ -42,4 +40,16 @@ public class ProductVariant extends BaseEntity {
     @Column(name = "is_active", nullable = false)
     @Builder.Default
     Boolean isActive = true;
+
+    public boolean isActiveForSale() {
+        return !Boolean.TRUE.equals(getDeleted())
+                && Boolean.TRUE.equals(isActive)
+                && product != null
+                && !Boolean.TRUE.equals(product.getDeleted())
+                && Boolean.TRUE.equals(product.getIsActive());
+    }
+
+    public boolean isAvailableFor(int requestedQuantity, int quantityInStock) {
+        return isActiveForSale() && requestedQuantity <= quantityInStock;
+    }
 }

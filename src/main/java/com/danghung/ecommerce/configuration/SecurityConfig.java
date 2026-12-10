@@ -50,7 +50,9 @@ public class SecurityConfig {
                 .sessionManagement(
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(request ->
-                        request.requestMatchers(HttpMethod.POST, PUBLIC_POST_ENDPOINTS)
+                        request.requestMatchers(HttpMethod.GET, "/products", "/products/**")
+                                .permitAll()
+                                .requestMatchers(HttpMethod.POST, PUBLIC_POST_ENDPOINTS)
                                 .permitAll()
                                 .requestMatchers(API_DOC_ENDPOINTS)
                                 .permitAll()
