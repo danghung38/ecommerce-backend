@@ -163,6 +163,19 @@ public class CartServiceImpl implements CartService {
         item.setDeleted(true);
     }
 
+    @Override
+    @Transactional
+    public void removeItems(List<CartItem> items) {
+        items.forEach(item -> item.setDeleted(true));
+    }
+
+    @Override
+    @Transactional
+    public void removeAllItems() {
+        cartRepository.findByUserIdForUpdate(currentUserProvider.getCurrentUserId())
+                .ifPresent(cart -> removeItems(cartItemRepository.findByCart_IdAndDeletedFalse(cart.getId())));
+    }
+
     private boolean isActive(CartItem item) {
         ProductVariant variant = item.getProductVariant();
         return !Boolean.TRUE.equals(variant.getDeleted())

@@ -48,6 +48,15 @@ public class CartController {
                 .build();
     }
 
+    @Operation(summary = "Remove all items from my cart")
+    @DeleteMapping("/items")
+    public ApiResponse<Void> removeAllItems() {
+        cartService.removeAllItems();
+        return ApiResponse.<Void>builder()
+                .message("All cart items removed successfully")
+                .build();
+    }
+
     @Operation(summary = "Remove an item from my cart")
     @DeleteMapping("/items/{cartItemId}")
     public ApiResponse<Void> removeItem(@PathVariable String cartItemId) {

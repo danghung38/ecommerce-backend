@@ -86,6 +86,7 @@ public enum ErrorCode {
     ADDRESS_NOT_FOUND(1305, "Address not found for the current user", HttpStatus.NOT_FOUND),
     CARRIER_NOT_AVAILABLE(1306, "Carrier is unavailable", HttpStatus.BAD_REQUEST),
     TOO_MANY_CART_ITEMS(1307, "Select at most 100 cart items", HttpStatus.BAD_REQUEST),
+    CARRIER_NAME_EXISTED(1308, "Carrier name already exists", HttpStatus.CONFLICT),
     VOUCHER_NOT_FOUND(1400, "Voucher not found", HttpStatus.NOT_FOUND),
     VOUCHER_NOT_AVAILABLE(1401, "Voucher is inactive, expired or has reached its usage limit", HttpStatus.BAD_REQUEST),
     VOUCHER_MIN_ORDER_NOT_MET(1402, "Order amount does not meet the voucher minimum", HttpStatus.BAD_REQUEST),
