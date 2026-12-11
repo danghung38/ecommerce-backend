@@ -12,8 +12,5 @@ public record ProductSummaryResponse(
         String description,
         String thumbnailUrl,
         Boolean isActive,
-        BigDecimal price,
-        String sku,
-        String productVariantId,
-        Integer quantityInStock
+        BigDecimal price
 ) {}
