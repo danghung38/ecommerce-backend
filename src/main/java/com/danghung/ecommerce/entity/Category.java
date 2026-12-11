@@ -25,7 +25,7 @@ public class Category extends BaseEntity {
     @JoinColumn(name = "parent_id", nullable = true, foreignKey = @ForeignKey(name = "fk_categories_parent"))
     Category parent;
 
-    @Column(name = "name", length = 150, nullable = false)
+    @Column(name = "name", length = 150, nullable = false, unique = true)
     String name;
 
     @Column(name = "description", columnDefinition = "text")
