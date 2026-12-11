@@ -1,6 +1,7 @@
 package com.danghung.ecommerce.controller;
 
 import com.danghung.ecommerce.dto.request.CreateAddressRequest;
+import com.danghung.ecommerce.dto.request.UpdateAddressRequest;
 import com.danghung.ecommerce.dto.response.AddressResponse;
 import com.danghung.ecommerce.dto.response.ApiResponse;
 import com.danghung.ecommerce.service.itf.AddressService;
@@ -43,6 +44,17 @@ public class AddressController {
                           .message("Address created successfully")
                           .result(addressService.createAddress(createAddressRequest))
                           .build();
+    }
+
+    @Operation(summary = "Update my delivery address",
+            description = "Updates recipient and address details for an address owned by the authenticated user. Preserves the default address setting.")
+    @PutMapping("/{addressId}")
+    public ApiResponse<AddressResponse> updateAddress(@PathVariable String addressId,
+                                                      @Valid @RequestBody UpdateAddressRequest request) {
+        return ApiResponse.<AddressResponse>builder()
+                .message("Address updated successfully")
+                .result(addressService.updateAddress(addressId, request))
+                .build();
     }
 
     @Operation(

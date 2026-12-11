@@ -49,7 +49,7 @@ spring:
   brevo:
     api-key: ${BREVO_API_KEY}
     from-email: ${BREVO_FROM_EMAIL}
-    from-name: Ecommerce
+    from-name: TechStore
 
 springdoc:
   api-docs:
