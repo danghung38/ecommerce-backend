@@ -42,10 +42,7 @@ public class AwsS3ServiceImpl implements AwsS3Service {
     @PreAuthorize("hasRole('ADMIN')")
     public PresignedUploadResponse generateUploadUrl(String folder, String contentType) {
         String normalizedFolder = folder == null ? "" : folder.trim().toLowerCase(Locale.ROOT);
-        if (contentType == null) {
-            throw new AppException(ErrorCode.UNSUPPORTED_MEDIA_TYPE);
-        }
-        String extension = FILE_EXTENSIONS.get(contentType);
+        String extension = contentType == null ? null : FILE_EXTENSIONS.get(contentType);
         if (extension == null) {
             throw new AppException(ErrorCode.UNSUPPORTED_MEDIA_TYPE);
         }

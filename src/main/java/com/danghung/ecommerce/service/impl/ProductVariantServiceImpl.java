@@ -5,6 +5,7 @@ import com.danghung.ecommerce.dto.request.CreateProductVariantRequest;
 import com.danghung.ecommerce.dto.request.UpdateProductVariantRequest;
 import com.danghung.ecommerce.dto.request.UpdateStatusRequest;
 import com.danghung.ecommerce.dto.response.ProductVariantResponse;
+import com.danghung.ecommerce.enums.MediaType;
 import com.danghung.ecommerce.entity.Inventory;
 import com.danghung.ecommerce.entity.Product;
 import com.danghung.ecommerce.entity.ProductVariant;
@@ -67,6 +68,16 @@ public class ProductVariantServiceImpl implements ProductVariantService {
         productRepository.findByIdAndDeletedFalse(productId)
                          .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
         return getResponses(productVariantRepository.findByProductId(productId, false));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, String> getThumbnailUrls(List<String> variantIds) {
+        if (variantIds.isEmpty()) return Map.of();
+        return productVariantMediaRepository.findByVariantIds(variantIds).stream()
+                .filter(media -> media.getMediaType() == MediaType.IMAGE)
+                .collect(Collectors.toMap(media -> media.getProductVariant().getId(),
+                        media -> productVariantMapper.toMediaResponse(media).mediaUrl(), (first, ignored) -> first));
     }
 
     @Override

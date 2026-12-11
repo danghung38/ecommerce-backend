@@ -16,6 +16,7 @@ import com.danghung.ecommerce.repository.CartRepository;
 import com.danghung.ecommerce.repository.InventoryRepository;
 import com.danghung.ecommerce.repository.ProductVariantRepository;
 import com.danghung.ecommerce.service.itf.CartService;
+import com.danghung.ecommerce.service.itf.ProductVariantService;
 import com.danghung.ecommerce.utils.CurrentUserProvider;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +39,7 @@ public class CartServiceImpl implements CartService {
     ProductVariantRepository productVariantRepository;
     CurrentUserProvider currentUserProvider;
     CartMapper cartMapper;
+    ProductVariantService productVariantService;
 
     @Override
     @Transactional
@@ -75,7 +77,8 @@ public class CartServiceImpl implements CartService {
         }
         item.setDeleted(false);
         item.setQuantity((int) quantity);
-        return cartMapper.toResponse(cartItemRepository.save(item), inventory.getQuantityInStock(), true);
+        return cartMapper.toResponse(cartItemRepository.save(item), inventory.getQuantityInStock(), true,
+                productVariantService.getThumbnailUrls(List.of(variant.getId())).get(variant.getId()));
     }
 
     @Override
@@ -96,11 +99,12 @@ public class CartServiceImpl implements CartService {
                                 inv -> inv.getProductVariant().getId(),
                                 Inventory::getQuantityInStock));
 
+        Map<String, String> thumbnails = productVariantService.getThumbnailUrls(variantIds);
         List<CartItemResponse> responses = items.stream()
                 .map(item -> {
                     int quantityInStock = stockMap.getOrDefault(item.getProductVariant().getId(), 0);
                     boolean available = item.getProductVariant().isAvailableFor(item.getQuantity(), quantityInStock);
-                    return cartMapper.toResponse(item, quantityInStock, available);
+                    return cartMapper.toResponse(item, quantityInStock, available, thumbnails.get(item.getProductVariant().getId()));
                 })
                 .toList();
 
@@ -131,7 +135,8 @@ public class CartServiceImpl implements CartService {
         }
 
         item.setQuantity(request.quantity());
-        return cartMapper.toResponse(item, inventory.getQuantityInStock(), true);
+        return cartMapper.toResponse(item, inventory.getQuantityInStock(), true,
+                productVariantService.getThumbnailUrls(List.of(item.getProductVariant().getId())).get(item.getProductVariant().getId()));
     }
 
     @Override

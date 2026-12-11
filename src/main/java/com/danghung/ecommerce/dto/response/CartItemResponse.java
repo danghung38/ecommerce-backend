@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 @Builder
 public record CartItemResponse(String id,
                                String productVariantId,
+                               String productId,
                                String productName,
                                String variantName,
                                String thumbnailUrl,
