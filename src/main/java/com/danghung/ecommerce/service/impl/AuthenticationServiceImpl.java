@@ -78,17 +78,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         checkAccount(user);
 
-        Set<RoleName> roles =
-                userRoleRepository.findByUser_Id(user.getId()).stream()
-                        .filter(link -> !Boolean.TRUE.equals(link.getDeleted())
-                                && !Boolean.TRUE.equals(link.getRole().getDeleted()))
-                        .map(link -> link.getRole().getName())
-                        .collect(Collectors.toSet());
-
-        return TokenResponse.builder()
-                .accessToken(generateToken(user, roles, TokenType.ACCESS))
-                .refreshToken(generateToken(user, roles, TokenType.REFRESH))
-                .build();
+        return createTokens(user);
     }
 
     @Override
@@ -101,16 +91,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                         .orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
         checkAccount(user);
         blacklist(claims);
-        Set<RoleName> roles =
-                userRoleRepository.findByUser_Id(user.getId()).stream()
-                        .filter(link -> !Boolean.TRUE.equals(link.getDeleted())
-                                && !Boolean.TRUE.equals(link.getRole().getDeleted()))
-                        .map(link -> link.getRole().getName())
-                        .collect(Collectors.toSet());
-        return TokenResponse.builder()
-                .accessToken(generateToken(user, roles, TokenType.ACCESS))
-                .refreshToken(generateToken(user, roles, TokenType.REFRESH))
-                .build();
+        return createTokens(user);
     }
 
     @Override
@@ -142,6 +123,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private void checkAccount(User user) {
         if (Boolean.TRUE.equals(user.getIsBlocked())) throw new AppException(ErrorCode.ACCOUNT_BANNED);
         if (!Boolean.TRUE.equals(user.getIsActive())) throw new AppException(ErrorCode.ACCOUNT_NOT_VERIFIED);
+    }
+
+    private TokenResponse createTokens(User user) {
+        Set<RoleName> roles = userRoleRepository.findActiveRoleNames(user.getId());
+        return TokenResponse.builder()
+                .accessToken(generateToken(user, roles, TokenType.ACCESS))
+                .refreshToken(generateToken(user, roles, TokenType.REFRESH))
+                .build();
     }
 
     private String generateToken(User user, Set<RoleName> roles, TokenType type) {

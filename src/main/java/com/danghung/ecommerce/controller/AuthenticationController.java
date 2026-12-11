@@ -36,7 +36,7 @@ public class AuthenticationController {
 
     @Operation(summary = "Refresh access and refresh tokens")
     @PostMapping("/refresh")
-    public ApiResponse<TokenResponse> refresh(@Valid @RequestBody RefreshRequest request) {
+    public ApiResponse<TokenResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
         return ApiResponse.<TokenResponse>builder()
                 .message("Tokens refreshed successfully")
                 .result(authenticationService.refresh(request.refreshToken()))
@@ -46,7 +46,7 @@ public class AuthenticationController {
     @Operation(summary = "Log out and revoke tokens")
     @PostMapping("/logout")
     public ApiResponse<Void> logout(@RequestHeader(HttpHeaders.AUTHORIZATION) String authorization,
-                                    @Valid @RequestBody LogoutRequest request) {
+                                    @Valid @RequestBody RefreshTokenRequest request) {
         authenticationService.logout(authorization.substring(7), request.refreshToken());
         return ApiResponse.<Void>builder()
                 .message("Logged out successfully")
