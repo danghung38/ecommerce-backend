@@ -8,6 +8,5 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface InventoryMapper {
     @Mapping(target = "productVariantId", source = "productVariant.id")
-    @Mapping(target = "sku", source = "productVariant.sku")
     InventoryResponse toResponse(Inventory inventory);
 }
