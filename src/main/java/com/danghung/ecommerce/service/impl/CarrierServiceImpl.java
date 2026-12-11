@@ -1,6 +1,7 @@
 package com.danghung.ecommerce.service.impl;
 
-import com.danghung.ecommerce.dto.request.CreateCarrierRequest;
+import com.danghung.ecommerce.dto.request.CarrierRequest;
+import com.danghung.ecommerce.dto.request.UpdateStatusRequest;
 import com.danghung.ecommerce.dto.response.CarrierResponse;
 import com.danghung.ecommerce.entity.Carrier;
 import com.danghung.ecommerce.exception.AppException;
@@ -27,21 +28,64 @@ public class CarrierServiceImpl implements CarrierService {
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
-    public CarrierResponse create(CreateCarrierRequest request) {
-        String name = request.name().trim();
-        if (carrierRepository.existsByNameIgnoreCase(name)) {
+    public CarrierResponse create(CarrierRequest request) {
+        Carrier carrier = carrierRepository.findByNameIgnoreCase(request.name()).orElseGet(Carrier::new);
+        if (carrier.getId() != null && !Boolean.TRUE.equals(carrier.getDeleted())) {
             throw new AppException(ErrorCode.CARRIER_NAME_EXISTED);
         }
-        Carrier carrier = carrierMapper.toEntity(request);
-        carrier.setName(name);
+        carrierMapper.update(request, carrier);
+        carrier.setDeleted(false);
+        carrier.setIsActive(true);
         return carrierMapper.toResponse(carrierRepository.save(carrier));
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CarrierResponse> getAvailable() {
-        return carrierRepository.findByDeletedFalseAndIsActiveTrueOrderByNameAsc().stream()
+        return carrierRepository.findAllNotDeleted(true).stream()
                 .map(carrierMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<CarrierResponse> getAll() {
+        return carrierRepository.findAllNotDeleted(false).stream()
+                .map(carrierMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public CarrierResponse update(String carrierId, CarrierRequest request) {
+        Carrier carrier = getCarrierForUpdate(carrierId);
+        if (carrierRepository.existsByNameIgnoreCaseAndIdNot(request.name(), carrierId)) {
+            throw new AppException(ErrorCode.CARRIER_NAME_EXISTED);
+        }
+        carrierMapper.update(request, carrier);
+        return carrierMapper.toResponse(carrier);
+    }
+
+    @Override
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public CarrierResponse updateStatus(String carrierId, UpdateStatusRequest request) {
+        Carrier carrier = getCarrierForUpdate(carrierId);
+        carrier.setIsActive(request.isActive());
+        return carrierMapper.toResponse(carrier);
+    }
+
+    @Override
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public void delete(String carrierId) {
+        getCarrierForUpdate(carrierId).setDeleted(true);
+    }
+
+    private Carrier getCarrierForUpdate(String carrierId) {
+        return carrierRepository.findByIdForUpdate(carrierId)
+                .orElseThrow(() -> new AppException(ErrorCode.CARRIER_NOT_FOUND));
     }
 }

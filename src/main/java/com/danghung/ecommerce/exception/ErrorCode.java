@@ -46,7 +46,6 @@ public enum ErrorCode {
     UNAUTHENTICATED(1100, "Unauthenticated", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(1101, "You do not have permission", HttpStatus.FORBIDDEN),
     INVALID_TOKEN_TYPE(1102, "Invalid token type", HttpStatus.UNAUTHORIZED),
-    INVALID_GOOGLE_TOKEN(1103, "Invalid Google token", HttpStatus.UNAUTHORIZED),
     INVALID_CREDENTIALS(1104, "Invalid email or password", HttpStatus.UNAUTHORIZED),
     ACCOUNT_BANNED(1105, "Account has been banned", HttpStatus.FORBIDDEN),
     ACCOUNT_NOT_VERIFIED(1106, "Account not verified. Please check your email to verify your account.", HttpStatus.BAD_REQUEST),
@@ -88,10 +87,14 @@ public enum ErrorCode {
     CARRIER_NOT_AVAILABLE(1306, "Carrier is unavailable", HttpStatus.BAD_REQUEST),
     TOO_MANY_CART_ITEMS(1307, "Select at most 100 cart items", HttpStatus.BAD_REQUEST),
     CARRIER_NAME_EXISTED(1308, "Carrier name already exists", HttpStatus.CONFLICT),
+    CARRIER_NOT_FOUND(1309, "Carrier not found", HttpStatus.NOT_FOUND),
+    ADDRESS_LIMIT_EXCEEDED(1310, "You can save at most 10 addresses", HttpStatus.BAD_REQUEST),
     VOUCHER_NOT_FOUND(1400, "Voucher not found", HttpStatus.NOT_FOUND),
     VOUCHER_NOT_AVAILABLE(1401, "Voucher is inactive, expired or has reached its usage limit", HttpStatus.BAD_REQUEST),
     VOUCHER_MIN_ORDER_NOT_MET(1402, "Order amount does not meet the voucher minimum", HttpStatus.BAD_REQUEST),
     VOUCHER_CODE_EXISTED(1403, "Voucher code already exists", HttpStatus.CONFLICT),
+    VOUCHER_ALREADY_USED(1404, "Voucher đã được sử dụng, chỉ được sửa thời hạn và giới hạn sử dụng", HttpStatus.CONFLICT),
+    VOUCHER_USAGE_LIMIT_INVALID(1405, "Giới hạn sử dụng không được nhỏ hơn số lượt đã dùng", HttpStatus.BAD_REQUEST),
     ORDER_TOTAL_EXCEEDED(1500, "Order amount exceeds the supported limit", HttpStatus.BAD_REQUEST),
 
     CATEGORY_NOT_FOUND(1600, "Category not found", HttpStatus.NOT_FOUND),
@@ -101,6 +104,10 @@ public enum ErrorCode {
     PRODUCT_SKU_EXISTED(1604, "Product variant SKU already exists", HttpStatus.CONFLICT),
     INVENTORY_ALREADY_EXISTS(1605, "Inventory already exists for this product variant", HttpStatus.CONFLICT),
     INVENTORY_NOT_FOUND(1606, "Inventory not found for this product variant", HttpStatus.NOT_FOUND),
+    CATEGORY_IN_USE(1607, "Danh mục đang có sản phẩm, vui lòng chuyển sản phẩm sang danh mục khác trước khi xóa", HttpStatus.CONFLICT),
+    CATEGORY_HAS_CHILDREN(1608, "Danh mục vẫn còn danh mục con, vui lòng xử lý danh mục con trước khi xóa", HttpStatus.CONFLICT),
+    INVALID_CATEGORY_PARENT(1609, "Danh mục cha không được là chính nó hoặc danh mục con của nó", HttpStatus.BAD_REQUEST),
+    INVALID_PRICE_RANGE(1610, "Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu", HttpStatus.BAD_REQUEST),
 
     FILE_TOO_LARGE(1802, "File size exceeds allowed limit", HttpStatus.PAYLOAD_TOO_LARGE);
 

@@ -13,6 +13,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.util.StringUtils;
 import org.springframework.validation.BindException;
+import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -56,6 +57,9 @@ public class GlobalExceptionHandler {
                 !ex.getFieldErrors().isEmpty()
                         ? ex.getFieldErrors().getFirst()
                         : ex.getAllErrors().stream().findFirst().orElse(null);
+        if (error instanceof FieldError fieldError && fieldError.isBindingFailure()) {
+            return respond(ErrorCode.INVALID_DATA_TYPE, null, request);
+        }
         return validation(error, request);
     }
 
