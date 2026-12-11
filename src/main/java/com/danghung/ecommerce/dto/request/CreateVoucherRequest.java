@@ -5,6 +5,7 @@ import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 public record CreateVoucherRequest(
         @NotBlank(message = "INVALID_BLANK") @Size(max = 50, message = "CONTENT_TOO_LONG")
@@ -30,4 +31,9 @@ public record CreateVoucherRequest(
         @NotNull(message = "INVALID_NULL") LocalDateTime startAt,
         @NotNull(message = "INVALID_NULL") LocalDateTime endAt,
         @NotNull(message = "INVALID_NULL") Boolean isActive) {
+
+        public CreateVoucherRequest {
+                if (code != null) code = code.trim().toUpperCase(Locale.ROOT);
+                if (minOrderAmount == null) minOrderAmount = BigDecimal.ZERO;
+        }
 }
