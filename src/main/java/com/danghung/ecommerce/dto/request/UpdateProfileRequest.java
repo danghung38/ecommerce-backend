@@ -7,4 +7,7 @@ public record UpdateProfileRequest(
         @NotBlank(message = "INVALID_NAME")
         @Size(max = 150, message = "CONTENT_TOO_LONG")
         String fullName) {
+    public UpdateProfileRequest {
+        if (fullName != null) fullName = fullName.trim();
+    }
 }

@@ -28,10 +28,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.security.SecureRandom;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -61,31 +62,35 @@ public class UserServiceImpl implements UserService {
             throw new AppException(ErrorCode.PHONE_EXISTED);
         }
 
-        Role role =
-                roleRepository
-                        .findByName(RoleName.USER)
-                        .orElseThrow(() ->
-                                new IllegalStateException("USER role is missing from database"));
+        Role role = roleRepository.findByName(RoleName.USER)
+                        .orElseThrow(() -> new IllegalStateException("USER role is missing from database"));
         User user = userMapper.toUser(request);
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.password()));
-        user = userRepository.save(user);
-        userRoleRepository.save(UserRole.builder().user(user).role(role).build());
-        sendVerification(user, VerifyType.REGISTER);
-        log.info("User {} registered successfully", user.getId());
+        User savedUser = userRepository.save(user);
+        userRoleRepository.save(UserRole.builder()
+                                        .user(savedUser)
+                                        .role(role)
+                                        .build());
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                log.info("User {} registered successfully", savedUser.getId());
+                try {
+                    sendVerification(savedUser, VerifyType.REGISTER);
+                } catch (Exception ex) {
+                    log.error("Could not send verification for user {}", savedUser.getId(), ex);
+                }
+            }
+        });
 
-        return userMapper.toResponse(user, Set.of(RoleName.USER));
+        return userMapper.toResponse(savedUser, Set.of(RoleName.USER));
     }
 
     @Override
     public UserResponse me() {
         User user = currentUserProvider.getCurrentUser();
-        return userMapper.toResponse(
-                user,
-                userRoleRepository.findByUser_Id(user.getId()).stream()
-                        .filter(link -> !link.getDeleted() && !link.getRole().getDeleted())
-                        .map(link -> link.getRole().getName())
-                        .collect(Collectors.toSet()));
+        return userMapper.toResponse(user, userRoleRepository.findActiveRoleNames(user.getId()));
     }
 
     @Override
@@ -94,17 +99,7 @@ public class UserServiceImpl implements UserService {
         User user = currentUserProvider.getCurrentUser();
         userMapper.update(request, user);
 
-        if (request.fullName() != null) {
-            user.setFullName(request.fullName().trim());
-        }
-
-        Set<RoleName> roles = userRoleRepository.findByUser_Id(user.getId()).stream()
-                                                .filter(link -> !Boolean.TRUE.equals(link.getDeleted())
-                                                        && !Boolean.TRUE.equals(link.getRole().getDeleted()))
-                                                .map(link -> link.getRole().getName())
-                                                .collect(Collectors.toSet());
-
-        return userMapper.toResponse(user, roles);
+        return userMapper.toResponse(user, userRoleRepository.findActiveRoleNames(user.getId()));
     }
 
     @Override
