@@ -86,53 +86,38 @@ public class CartServiceImpl implements CartService {
                 ? List.of()
                 : cartItemRepository.findByCart_IdAndDeletedFalseOrderByCreatedAtDesc(cart.getId());
 
-        if (items.isEmpty()) {
-            return CartResponse.builder()
-                               .id(cart == null ? null : cart.getId())
-                               .items(List.of())
-                               .totalQuantity(0L)
-                               .subtotalAmount(BigDecimal.ZERO)
-                               .canCheckout(false)
-                               .build();
-        }
-
         List<String> variantIds = items.stream()
-                                       .map(item -> item.getProductVariant().getId())
-                                       .toList();
+                .map(item -> item.getProductVariant().getId())
+                .toList();
 
-        Map<String, Integer> stockMap = inventoryRepository.findByProductVariant_IdIn(variantIds).stream()
-                                                           .collect(Collectors.toMap(
-                                                                   inv -> inv.getProductVariant().getId(),
-                                                                   Inventory::getQuantityInStock));
+        Map<String, Integer> stockMap = variantIds.isEmpty() ? Map.of()
+                : inventoryRepository.findByProductVariant_IdIn(variantIds).stream()
+                        .collect(Collectors.toMap(
+                                inv -> inv.getProductVariant().getId(),
+                                Inventory::getQuantityInStock));
 
         List<CartItemResponse> responses = items.stream()
-                                                .map(item -> {
-                                                    int quantityInStock = stockMap.getOrDefault(item.getProductVariant().getId(), 0);
-                                                    boolean available = item.getProductVariant()
-                                                            .isAvailableFor(item.getQuantity(), quantityInStock);
-                                                    return cartMapper.toResponse(item, quantityInStock, available);
-                                                })
-                                                .toList();
+                .map(item -> {
+                    int quantityInStock = stockMap.getOrDefault(item.getProductVariant().getId(), 0);
+                    boolean available = item.getProductVariant().isAvailableFor(item.getQuantity(), quantityInStock);
+                    return cartMapper.toResponse(item, quantityInStock, available);
+                })
+                .toList();
 
         return CartResponse.builder()
-                           .id(cart.getId())
-                           .items(responses)
-                           .totalQuantity(responses.stream().mapToLong(CartItemResponse::quantity).sum())
-                           .subtotalAmount(responses.stream()
-                                                    .map(CartItemResponse::lineTotal)
-                                                    .reduce(BigDecimal.ZERO, BigDecimal::add))
-                           .canCheckout(responses.stream().allMatch(CartItemResponse::available))
-                           .build();
+                .items(responses)
+                .totalQuantity(responses.stream().mapToLong(CartItemResponse::quantity).sum())
+                .subtotalAmount(responses.stream()
+                        .map(CartItemResponse::lineTotal)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add))
+                .canCheckout(!responses.isEmpty() && responses.stream().allMatch(CartItemResponse::available))
+                .build();
     }
 
     @Override
     @Transactional
     public CartItemResponse updateQuantity(String cartItemId, UpdateCartItemRequest request) {
-        Cart cart = cartRepository.findByUserIdForUpdate(currentUserProvider.getCurrentUserId())
-                                  .orElseThrow(() -> new AppException(ErrorCode.CART_NOT_FOUND));
-
-        CartItem item = cartItemRepository.findByIdAndCart_IdAndDeletedFalse(cartItemId, cart.getId())
-                                          .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
+        CartItem item = getCurrentItemForUpdate(cartItemId);
 
         if (!item.getProductVariant().isActiveForSale()) {
             throw new AppException(ErrorCode.PRODUCT_UNAVAILABLE);
@@ -152,11 +137,7 @@ public class CartServiceImpl implements CartService {
     @Override
     @Transactional
     public void removeItem(String cartItemId) {
-        Cart cart = cartRepository.findByUserIdForUpdate(currentUserProvider.getCurrentUserId())
-                .orElseThrow(() -> new AppException(ErrorCode.CART_NOT_FOUND));
-        CartItem item = cartItemRepository.findByIdAndCart_IdAndDeletedFalse(cartItemId, cart.getId())
-                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
-        item.setDeleted(true);
+        getCurrentItemForUpdate(cartItemId).setDeleted(true);
     }
 
     @Override
@@ -170,5 +151,12 @@ public class CartServiceImpl implements CartService {
     public void removeAllItems() {
         cartRepository.findByUserIdForUpdate(currentUserProvider.getCurrentUserId())
                 .ifPresent(cart -> removeItems(cartItemRepository.findByCart_IdAndDeletedFalse(cart.getId())));
+    }
+
+    private CartItem getCurrentItemForUpdate(String cartItemId) {
+        Cart cart = cartRepository.findByUserIdForUpdate(currentUserProvider.getCurrentUserId())
+                .orElseThrow(() -> new AppException(ErrorCode.CART_NOT_FOUND));
+        return cartItemRepository.findByIdAndCart_IdAndDeletedFalse(cartItemId, cart.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
     }
 }

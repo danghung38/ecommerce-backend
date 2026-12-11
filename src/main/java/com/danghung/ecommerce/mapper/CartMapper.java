@@ -10,7 +10,6 @@ public interface CartMapper {
     @Mapping(target = "productVariantId", source = "item.productVariant.id")
     @Mapping(target = "productName", source = "item.productVariant.product.name")
     @Mapping(target = "variantName", source = "item.productVariant.variantName")
-    @Mapping(target = "sku", source = "item.productVariant.sku")
     @Mapping(target = "thumbnailUrl", source = "item.productVariant.product.thumbnailUrl", qualifiedByName = "getFileUrl")
     @Mapping(target = "unitPrice", source = "item.productVariant.price")
     CartItemResponse toResponse(CartItem item, int quantityInStock, boolean available);
