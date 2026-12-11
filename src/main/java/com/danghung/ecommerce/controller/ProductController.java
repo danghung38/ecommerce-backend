@@ -28,7 +28,7 @@ public class ProductController {
     ProductService productService;
 
     @Operation(summary = "Search active products with pagination",
-            description = "Filters by name, category (including direct child categories), and the lowest active variant price.")
+            description = "Filters by name, category (including direct child categories), and a price range matched by at least one active variant. Returns the lowest matching variant price, or the lowest active price when no price filter is supplied.")
     @GetMapping
     public ApiResponse<PageResponse<ProductSummaryResponse>> getAll(
             @Valid @ModelAttribute @ParameterObject ProductFilterRequest request) {
