@@ -11,6 +11,5 @@ public record ProductDetailResponse(
         String name,
         String description,
         String thumbnailUrl,
-        Boolean isActive,
         List<ProductVariantResponse> variants
 ) {}

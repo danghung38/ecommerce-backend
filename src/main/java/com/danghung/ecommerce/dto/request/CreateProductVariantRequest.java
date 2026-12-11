@@ -12,7 +12,7 @@ import java.util.List;
 
 public record CreateProductVariantRequest(
         @NotBlank(message = "INVALID_BLANK")
-        @Size(max = 100, message = "CONTENT_TOO_LONG")
+        @Size(max = 50, message = "CONTENT_TOO_LONG")
         String sku,
 
         @NotBlank(message = "INVALID_BLANK")
@@ -35,6 +35,7 @@ public record CreateProductVariantRequest(
         List<@Valid CreateProductVariantMediaRequest> media
 ) {
     public CreateProductVariantRequest {
+        if (sku != null) sku = sku.trim();
         media = media == null ? List.of() : List.copyOf(media);
     }
 }

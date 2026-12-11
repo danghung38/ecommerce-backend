@@ -41,6 +41,14 @@ public class ProductVariant extends BaseEntity {
     @Builder.Default
     Boolean isActive = true;
 
+    public void softDelete() {
+        if (!Boolean.TRUE.equals(getDeleted())) {
+            sku = sku.substring(0, Math.min(sku.length(), 50)) + "_del_" + getId();
+        }
+        setDeleted(true);
+        isActive = false;
+    }
+
     public boolean isActiveForSale() {
         return !Boolean.TRUE.equals(getDeleted())
                 && Boolean.TRUE.equals(isActive)
