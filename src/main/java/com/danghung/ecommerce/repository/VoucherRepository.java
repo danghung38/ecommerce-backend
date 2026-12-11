@@ -11,6 +11,8 @@ import org.springframework.data.repository.query.Param;
 public interface VoucherRepository extends JpaRepository<Voucher, String> {
     Optional<Voucher> findByIdAndDeletedFalse(String id);
 
+    List<Voucher> findByDeletedFalseOrderByCreatedAtDesc();
+
     @Query("""
             select v from Voucher v
             where v.deleted = false
@@ -23,6 +25,8 @@ public interface VoucherRepository extends JpaRepository<Voucher, String> {
     List<Voucher> findAvailable(@Param("now") LocalDateTime now);
 
     boolean existsByCodeIgnoreCase(String code);
+
+    boolean existsByCodeIgnoreCaseAndIdNot(String code, String id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select v from Voucher v where v.id = :id and v.deleted = false")

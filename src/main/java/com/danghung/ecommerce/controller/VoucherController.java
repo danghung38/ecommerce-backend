@@ -1,9 +1,9 @@
 package com.danghung.ecommerce.controller;
 
 import com.danghung.ecommerce.dto.request.CreateVoucherRequest;
-import com.danghung.ecommerce.dto.request.VoucherPreviewRequest;
+import com.danghung.ecommerce.dto.request.UpdateVoucherRequest;
+import com.danghung.ecommerce.dto.request.UpdateStatusRequest;
 import com.danghung.ecommerce.dto.response.ApiResponse;
-import com.danghung.ecommerce.dto.response.VoucherPreviewResponse;
 import com.danghung.ecommerce.dto.response.VoucherResponse;
 import com.danghung.ecommerce.service.itf.VoucherService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,13 +13,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -27,7 +21,7 @@ import java.util.List;
 @RequestMapping("/vouchers")
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-@Tag(name = "Vouchers", description = "Voucher management and preview")
+@Tag(name = "Vouchers", description = "Voucher management")
 public class VoucherController {
     VoucherService voucherService;
 
@@ -51,12 +45,43 @@ public class VoucherController {
                 .build();
     }
 
-    @Operation(summary = "Preview a voucher")
-    @PostMapping("/preview")
-    public ApiResponse<VoucherPreviewResponse> preview(@RequestBody @Valid VoucherPreviewRequest request) {
-        return ApiResponse.<VoucherPreviewResponse>builder()
-                .message("Voucher preview calculated successfully")
-                .result(voucherService.preview(request))
+    @Operation(summary = "Get all vouchers for administration",
+            description = "Returns all non-deleted vouchers, including inactive, upcoming, expired and exhausted ones. Admin only.")
+    @GetMapping("/all")
+    public ApiResponse<List<VoucherResponse>> getAll() {
+        return ApiResponse.<List<VoucherResponse>>builder()
+                .message("Vouchers retrieved successfully")
+                .result(voucherService.getAll())
+                .build();
+    }
+
+    @Operation(summary = "Update a voucher",
+            description = "Once used, only startAt, endAt and usageLimit may change. usageLimit cannot be below usedCount. Admin only.")
+    @PutMapping("/{voucherId}")
+    public ApiResponse<VoucherResponse> update(@PathVariable String voucherId,
+                                              @RequestBody @Valid UpdateVoucherRequest request) {
+        return ApiResponse.<VoucherResponse>builder()
+                .message("Voucher updated successfully")
+                .result(voucherService.update(voucherId, request))
+                .build();
+    }
+
+    @Operation(summary = "Enable or disable a voucher", description = "Admin only.")
+    @PatchMapping("/{voucherId}/status")
+    public ApiResponse<VoucherResponse> updateStatus(@PathVariable String voucherId,
+                                                    @RequestBody @Valid UpdateStatusRequest request) {
+        return ApiResponse.<VoucherResponse>builder()
+                .message("Voucher status updated successfully")
+                .result(voucherService.updateStatus(voucherId, request))
+                .build();
+    }
+
+    @Operation(summary = "Soft delete a voucher", description = "Sets deleted=true and isActive=false. Admin only.")
+    @DeleteMapping("/{voucherId}")
+    public ApiResponse<Void> delete(@PathVariable String voucherId) {
+        voucherService.delete(voucherId);
+        return ApiResponse.<Void>builder()
+                .message("Voucher deleted successfully")
                 .build();
     }
 }
