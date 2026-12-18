@@ -96,6 +96,9 @@ public enum ErrorCode {
     VOUCHER_ALREADY_USED(1404, "Voucher đã được sử dụng, chỉ được sửa thời hạn và giới hạn sử dụng", HttpStatus.CONFLICT),
     VOUCHER_USAGE_LIMIT_INVALID(1405, "Giới hạn sử dụng không được nhỏ hơn số lượt đã dùng", HttpStatus.BAD_REQUEST),
     ORDER_TOTAL_EXCEEDED(1500, "Order amount exceeds the supported limit", HttpStatus.BAD_REQUEST),
+    ORDER_NOT_FOUND(1501, "Order not found", HttpStatus.NOT_FOUND),
+    ORDER_STATUS_NOT_MATCH(1502, "Order status not match", HttpStatus.BAD_REQUEST),
+
 
     CATEGORY_NOT_FOUND(1600, "Category not found", HttpStatus.NOT_FOUND),
     CATEGORY_NAME_EXISTED(1601, "Category name already exists", HttpStatus.CONFLICT),

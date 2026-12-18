@@ -72,6 +72,13 @@
 			<version>${springdoc.version}</version>
 		</dependency>
 
+		<!-- export csv -->
+		<dependency>
+			<groupId>com.alibaba</groupId>
+			<artifactId>easyexcel</artifactId>
+			<version>4.0.3</version>
+		</dependency>
+
 		<!-- Đọc file .env -->
 		<dependency>
 			<groupId>me.paulschwarz</groupId>
