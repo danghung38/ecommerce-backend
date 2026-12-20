@@ -1,8 +1,8 @@
 package com.danghung.ecommerce.controller;
 
 import com.danghung.ecommerce.dto.request.CreateVoucherRequest;
-import com.danghung.ecommerce.dto.request.UpdateVoucherRequest;
 import com.danghung.ecommerce.dto.request.UpdateStatusRequest;
+import com.danghung.ecommerce.dto.request.UpdateVoucherRequest;
 import com.danghung.ecommerce.dto.response.ApiResponse;
 import com.danghung.ecommerce.dto.response.VoucherResponse;
 import com.danghung.ecommerce.service.itf.VoucherService;
@@ -21,7 +21,7 @@ import java.util.List;
 @RequestMapping("/vouchers")
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-@Tag(name = "Vouchers", description = "Voucher management")
+@Tag(name = "Vouchers")
 public class VoucherController {
     VoucherService voucherService;
 
@@ -30,58 +30,66 @@ public class VoucherController {
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<VoucherResponse> create(@RequestBody @Valid CreateVoucherRequest request) {
         return ApiResponse.<VoucherResponse>builder()
-                .code(HttpStatus.CREATED.value())
-                .message("Voucher created successfully")
-                .result(voucherService.create(request))
-                .build();
+                          .code(HttpStatus.CREATED.value())
+                          .message("Voucher created successfully")
+                          .result(voucherService.create(request))
+                          .build();
     }
+
 
     @Operation(summary = "Get currently available vouchers")
     @GetMapping
     public ApiResponse<List<VoucherResponse>> getAvailable() {
         return ApiResponse.<List<VoucherResponse>>builder()
-                .message("Vouchers retrieved successfully")
-                .result(voucherService.getAvailable())
-                .build();
+                          .message("Vouchers retrieved successfully")
+                          .result(voucherService.getAvailable())
+                          .build();
     }
 
-    @Operation(summary = "Get all vouchers for administration",
-            description = "Returns all non-deleted vouchers, including inactive, upcoming, expired and exhausted ones. Admin only.")
+
+
+
+    @Operation(summary = "List vouchers")
     @GetMapping("/all")
     public ApiResponse<List<VoucherResponse>> getAll() {
         return ApiResponse.<List<VoucherResponse>>builder()
-                .message("Vouchers retrieved successfully")
-                .result(voucherService.getAll())
-                .build();
+                          .message("Vouchers retrieved successfully")
+                          .result(voucherService.getAll())
+                          .build();
     }
 
-    @Operation(summary = "Update a voucher",
-            description = "Once used, only startAt, endAt and usageLimit may change. usageLimit cannot be below usedCount. Admin only.")
+
+
+    @Operation(summary = "Update a voucher")
     @PutMapping("/{voucherId}")
     public ApiResponse<VoucherResponse> update(@PathVariable String voucherId,
-                                              @RequestBody @Valid UpdateVoucherRequest request) {
+                                               @RequestBody @Valid UpdateVoucherRequest request) {
         return ApiResponse.<VoucherResponse>builder()
-                .message("Voucher updated successfully")
-                .result(voucherService.update(voucherId, request))
-                .build();
+                          .message("Voucher updated successfully")
+                          .result(voucherService.update(voucherId, request))
+                          .build();
     }
 
-    @Operation(summary = "Enable or disable a voucher", description = "Admin only.")
+
+
+    @Operation(summary = "Update voucher status")
     @PatchMapping("/{voucherId}/status")
     public ApiResponse<VoucherResponse> updateStatus(@PathVariable String voucherId,
-                                                    @RequestBody @Valid UpdateStatusRequest request) {
+                                                     @RequestBody @Valid UpdateStatusRequest request) {
         return ApiResponse.<VoucherResponse>builder()
-                .message("Voucher status updated successfully")
-                .result(voucherService.updateStatus(voucherId, request))
-                .build();
+                          .message("Voucher status updated successfully")
+                          .result(voucherService.updateStatus(voucherId, request))
+                          .build();
     }
 
-    @Operation(summary = "Soft delete a voucher", description = "Sets deleted=true and isActive=false. Admin only.")
+
+
+    @Operation(summary = "Soft delete a voucher")
     @DeleteMapping("/{voucherId}")
     public ApiResponse<Void> delete(@PathVariable String voucherId) {
         voucherService.delete(voucherId);
         return ApiResponse.<Void>builder()
-                .message("Voucher deleted successfully")
-                .build();
+                          .message("Voucher deleted successfully")
+                          .build();
     }
 }

@@ -27,7 +27,7 @@ public class InventoryServiceImpl implements InventoryService {
     @PreAuthorize("hasRole('ADMIN')")
     public InventoryResponse updateStock(String productVariantId, UpdateInventoryRequest request) {
         Inventory inventory = inventoryRepository.findByProductVariantIdForUpdate(productVariantId)
-                .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOT_FOUND));
+                                                 .orElseThrow(() -> new AppException(ErrorCode.INVENTORY_NOT_FOUND));
         inventory.setQuantityInStock(request.quantityInStock());
         return inventoryMapper.toResponse(inventory);
     }

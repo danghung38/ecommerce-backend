@@ -24,7 +24,7 @@ import java.util.List;
 public class CategoryController {
     CategoryService categoryService;
 
-    @Operation(summary = "Get active categories for product management")
+    @Operation(summary = "Get active categories")
     @GetMapping
     public ApiResponse<List<CategoryResponse>> getAllActive() {
         return ApiResponse.<List<CategoryResponse>>builder()
@@ -33,7 +33,7 @@ public class CategoryController {
                 .build();
     }
 
-    @Operation(summary = "Create a category", description = "Restores a soft-deleted category with the same name and enables it. Admin only.")
+    @Operation(summary = "Create a category")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<CategoryResponse> create(@RequestBody @Valid CategoryRequest request) {
@@ -44,7 +44,7 @@ public class CategoryController {
                 .build();
     }
 
-    @Operation(summary = "Get all categories", description = "Includes active and inactive categories, excluding soft-deleted categories. Admin only.")
+    @Operation(summary = "Get all categories for admin")
     @GetMapping("/all")
     public ApiResponse<List<CategoryResponse>> getAll() {
         return ApiResponse.<List<CategoryResponse>>builder()
@@ -53,9 +53,8 @@ public class CategoryController {
                 .build();
     }
 
-    @Operation(summary = "Update a category",
-            description = "Updates name, description and parentId. A null parentId makes this a root category; self-parenting and cycles are rejected. Admin only.")
-    @PutMapping("/{categoryId}")
+    @Operation(summary = "Update a category")
+     @PutMapping("/{categoryId}")
     public ApiResponse<CategoryResponse> update(@PathVariable String categoryId,
                                                @RequestBody @Valid CategoryRequest request) {
         return ApiResponse.<CategoryResponse>builder()
@@ -64,7 +63,7 @@ public class CategoryController {
                 .build();
     }
 
-    @Operation(summary = "Enable or disable a category", description = "Sets isActive without changing its products. Admin only.")
+    @Operation(summary = "Update category status")
     @PatchMapping("/{categoryId}/status")
     public ApiResponse<CategoryResponse> updateStatus(@PathVariable String categoryId,
                                                      @RequestBody @Valid UpdateStatusRequest request) {
@@ -74,7 +73,7 @@ public class CategoryController {
                 .build();
     }
 
-    @Operation(summary = "Soft delete a category", description = "Only allows deletion when no non-deleted products or child categories remain. Admin only.")
+    @Operation(summary = "Soft delete a category")
     @DeleteMapping("/{categoryId}")
     public ApiResponse<Void> delete(@PathVariable String categoryId) {
         categoryService.delete(categoryId);
