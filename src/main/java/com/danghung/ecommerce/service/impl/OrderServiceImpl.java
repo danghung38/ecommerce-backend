@@ -16,6 +16,7 @@ import com.danghung.ecommerce.mapper.OrderMapper;
 import com.danghung.ecommerce.repository.*;
 import com.danghung.ecommerce.service.itf.CartService;
 import com.danghung.ecommerce.service.itf.OrderService;
+import com.danghung.ecommerce.service.itf.ProductVariantService;
 import com.danghung.ecommerce.service.itf.VoucherService;
 import com.danghung.ecommerce.utils.CurrentUserProvider;
 import lombok.AccessLevel;
@@ -51,6 +52,7 @@ public class OrderServiceImpl implements OrderService {
     CurrentUserProvider currentUserProvider;
     OrderMapper orderMapper;
     CartMapper cartMapper;
+    ProductVariantService productVariantService;
 
     @Override
     @Transactional(readOnly = true)
@@ -131,6 +133,7 @@ public class OrderServiceImpl implements OrderService {
                 .collect(Collectors.toMap(
                         inventory -> inventory.getProductVariant().getId(),
                         inventory -> inventory));
+        Map<String, String> thumbnails = productVariantService.getThumbnailUrls(variantIds);
         List<CartItemResponse> items = cartItems.stream()
                          .map(item -> {
                              ProductVariant variant = item.getProductVariant();
@@ -138,7 +141,7 @@ public class OrderServiceImpl implements OrderService {
                              int quantityInStock =
                                      inventory == null ? 0 : inventory.getQuantityInStock();
                              boolean available = variant.isAvailableFor(item.getQuantity(), quantityInStock);
-                             return cartMapper.toResponse(item, quantityInStock, available);
+                             return cartMapper.toResponse(item, quantityInStock, available, thumbnails.get(variant.getId()));
                          }).toList();
 
         BigDecimal subtotal = items.stream()
