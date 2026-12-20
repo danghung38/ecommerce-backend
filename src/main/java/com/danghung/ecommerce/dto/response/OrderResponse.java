@@ -11,10 +11,12 @@ import java.util.List;
 
 @Builder
 public record OrderResponse(String id,
+                            String trackingNumber,
                             String recipientName,
                             String recipientPhone,
                             String shippingAddress,
                             String carrierId,
+                            String carrierName,
                             String voucherId,
                             String voucherCode,
                             BigDecimal subtotalAmount,
@@ -24,7 +26,11 @@ public record OrderResponse(String id,
                             PaymentMethod paymentMethod,
                             PaymentStatus paymentStatus,
                             OrderStatus orderStatus,
+                            LocalDateTime createdAt,
                             LocalDateTime estimatedDeliveryAt,
                             String note,
-                            List<OrderItemResponse> items) {
+                            String cancelReason,
+                            List<OrderItemResponse> items,
+                            String shipperId,
+                            String shipperName) {
 }

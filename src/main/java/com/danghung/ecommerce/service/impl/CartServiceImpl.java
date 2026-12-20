@@ -89,6 +89,15 @@ public class CartServiceImpl implements CartService {
                 ? List.of()
                 : cartItemRepository.findByCart_IdAndDeletedFalseOrderByCreatedAtDesc(cart.getId());
 
+        if (items.isEmpty()) {
+            return CartResponse.builder()
+                               .items(List.of())
+                               .totalQuantity(0L)
+                               .subtotalAmount(BigDecimal.ZERO)
+                               .canCheckout(false)
+                               .build();
+        }
+
         List<String> variantIds = items.stream()
                 .map(item -> item.getProductVariant().getId())
                 .toList();

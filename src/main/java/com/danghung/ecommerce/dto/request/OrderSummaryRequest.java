@@ -13,8 +13,5 @@ public record OrderSummaryRequest(@NotEmpty(message = "INVALID_EMPTY")
                                   @NotBlank(message = "INVALID_BLANK")
                                   String addressId,
 
-                                  @NotBlank(message = "INVALID_BLANK")
-                                  String carrierId,
-
                                   String voucherId) {
 }

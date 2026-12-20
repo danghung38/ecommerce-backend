@@ -9,6 +9,10 @@ import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
 public interface VoucherRepository extends JpaRepository<Voucher, String> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select v from Voucher v where v.id = :id")
+    Optional<Voucher> findForUsageUpdate(@Param("id") String id);
+
     Optional<Voucher> findByIdAndDeletedFalse(String id);
 
     List<Voucher> findByDeletedFalseOrderByCreatedAtDesc();

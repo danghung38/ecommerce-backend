@@ -10,8 +10,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CarrierRepository extends JpaRepository<Carrier, String> {
-    Optional<Carrier> findByIdAndDeletedFalseAndIsActiveTrue(String id);
-
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Carrier> findByNameIgnoreCase(String name);
 
