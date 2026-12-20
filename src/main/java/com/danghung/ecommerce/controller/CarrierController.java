@@ -24,8 +24,7 @@ import java.util.List;
 public class CarrierController {
     CarrierService carrierService;
 
-    @Operation(summary = "Create a shipping carrier",
-            description = "Restores a soft-deleted carrier with the same name and enables it using the supplied fee and estimated days. Admin only.")
+    @Operation(summary = "Create a carrier")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<CarrierResponse> create(@RequestBody @Valid CarrierRequest request) {
@@ -36,16 +35,8 @@ public class CarrierController {
                 .build();
     }
 
-    @Operation(summary = "Get all available shipping carriers")
-    @GetMapping
-    public ApiResponse<List<CarrierResponse>> getAvailable() {
-        return ApiResponse.<List<CarrierResponse>>builder()
-                .message("Available carriers retrieved successfully")
-                .result(carrierService.getAvailable())
-                .build();
-    }
 
-    @Operation(summary = "Get all shipping carriers", description = "Includes active and inactive carriers, excluding soft-deleted carriers. Admin only.")
+    @Operation(summary = "List carriers")
     @GetMapping("/all")
     public ApiResponse<List<CarrierResponse>> getAll() {
         return ApiResponse.<List<CarrierResponse>>builder()
@@ -54,7 +45,7 @@ public class CarrierController {
                 .build();
     }
 
-    @Operation(summary = "Update a shipping carrier", description = "Updates name, base fee and estimated delivery days. Admin only.")
+    @Operation(summary = "Update a carrier")
     @PutMapping("/{carrierId}")
     public ApiResponse<CarrierResponse> update(@PathVariable String carrierId,
                                               @RequestBody @Valid CarrierRequest request) {
@@ -64,7 +55,7 @@ public class CarrierController {
                 .build();
     }
 
-    @Operation(summary = "Enable or disable a shipping carrier", description = "Sets isActive explicitly. Admin only.")
+    @Operation(summary = "Update carrier status")
     @PatchMapping("/{carrierId}/status")
     public ApiResponse<CarrierResponse> updateStatus(@PathVariable String carrierId,
                                                     @RequestBody @Valid UpdateStatusRequest request) {
@@ -74,10 +65,10 @@ public class CarrierController {
                 .build();
     }
 
-    @Operation(summary = "Soft delete a shipping carrier", description = "Preserves the carrier record for existing orders. Admin only.")
+    @Operation(summary = "Soft delete a carrier")
     @DeleteMapping("/{carrierId}")
-    public ApiResponse<Void> delete(@PathVariable String carrierId) {
-        carrierService.delete(carrierId);
+    public ApiResponse<Void> delete(@PathVariable String carrierId, @RequestParam Long version) {
+        carrierService.delete(carrierId, version);
         return ApiResponse.<Void>builder()
                 .message("Carrier deleted successfully")
                 .build();

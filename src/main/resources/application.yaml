@@ -5,6 +5,8 @@ server:
 
 app:
   frontend-url: http://localhost:5173
+  shipping:
+    origin-province: ${SHOP_PROVINCE:Hà Nội}
   admin:
     password: ${APP_ADMIN_PASSWORD}
     full-name: ${APP_ADMIN_FULL_NAME}

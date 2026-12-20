@@ -19,11 +19,21 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Carrier extends BaseEntity {
 
+    @Version
+    @Column(nullable = false)
+    Long version;
+
     @Column(name = "name", length = 150, nullable = false, unique = true)
     String name;
 
     @Column(name = "base_fee", precision = 15, scale = 2, nullable = false)
     BigDecimal baseFee;
+
+    @Column(name = "extra_kg_fee", precision = 15, scale = 2, nullable = false)
+    BigDecimal extraKgFee;
+
+    @Column(name = "inter_province_fee", precision = 15, scale = 2, nullable = false)
+    BigDecimal interProvinceFee;
 
     @Column(name = "estimated_days", nullable = false)
     @Builder.Default

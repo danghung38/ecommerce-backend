@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 public record CarrierResponse(String id,
                               String name,
                               BigDecimal baseFee,
+                              BigDecimal extraKgFee,
+                              BigDecimal interProvinceFee,
                               Integer estimatedDays,
-                              Boolean isActive) {
+                              Boolean isActive, Long version) {
 }
