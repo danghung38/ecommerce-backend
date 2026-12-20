@@ -8,6 +8,8 @@ public enum OrderStatus {
     DELIVERED,
     FAILED,
     RETURNING,
+    RETURNED,
+    RETURN_REJECTED,
     REATTEMPT,
     CANCELLED
 }

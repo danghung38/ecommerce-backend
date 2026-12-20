@@ -21,6 +21,11 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class OrderReturn extends BaseEntity {
+
+    @Version
+    @Column(nullable = false)
+    Long version;
+
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "order_id", nullable = false, unique = true,
             foreignKey = @ForeignKey(name = "fk_order_returns_order"))

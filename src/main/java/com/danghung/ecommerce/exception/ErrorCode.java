@@ -93,11 +93,14 @@ public enum ErrorCode {
     VOUCHER_NOT_AVAILABLE(1401, "Voucher is inactive, expired or has reached its usage limit", HttpStatus.BAD_REQUEST),
     VOUCHER_MIN_ORDER_NOT_MET(1402, "Order amount does not meet the voucher minimum", HttpStatus.BAD_REQUEST),
     VOUCHER_CODE_EXISTED(1403, "Voucher code already exists", HttpStatus.CONFLICT),
-    VOUCHER_ALREADY_USED(1404, "Voucher đã được sử dụng, chỉ được sửa thời hạn và giới hạn sử dụng", HttpStatus.CONFLICT),
-    VOUCHER_USAGE_LIMIT_INVALID(1405, "Giới hạn sử dụng không được nhỏ hơn số lượt đã dùng", HttpStatus.BAD_REQUEST),
+    VOUCHER_ALREADY_USED(1404, "This voucher has already been used; only dates and usage limits can be updated", HttpStatus.CONFLICT),
+    VOUCHER_USAGE_LIMIT_INVALID(1405, "Usage limit must not be lower than the number of uses", HttpStatus.BAD_REQUEST),
     ORDER_TOTAL_EXCEEDED(1500, "Order amount exceeds the supported limit", HttpStatus.BAD_REQUEST),
     ORDER_NOT_FOUND(1501, "Order not found", HttpStatus.NOT_FOUND),
-    ORDER_STATUS_NOT_MATCH(1502, "Order status not match", HttpStatus.BAD_REQUEST),
+    ORDER_STATUS_NOT_MATCH(1502, "Order status does not allow this operation", HttpStatus.BAD_REQUEST),
+    ORDER_PRICE_CHANGED(1503, "Order total has changed; refresh the summary before placing the order", HttpStatus.CONFLICT),
+    SHIPPER_NOT_AVAILABLE(1504, "Shipper is unavailable or does not have the SHIPPER role", HttpStatus.BAD_REQUEST),
+    VERSION_CONFLICT(1505, "This record has changed; reload it before saving again", HttpStatus.CONFLICT),
 
 
     CATEGORY_NOT_FOUND(1600, "Category not found", HttpStatus.NOT_FOUND),
@@ -107,10 +110,17 @@ public enum ErrorCode {
     PRODUCT_SKU_EXISTED(1604, "Product variant SKU already exists", HttpStatus.CONFLICT),
     INVENTORY_ALREADY_EXISTS(1605, "Inventory already exists for this product variant", HttpStatus.CONFLICT),
     INVENTORY_NOT_FOUND(1606, "Inventory not found for this product variant", HttpStatus.NOT_FOUND),
-    CATEGORY_IN_USE(1607, "Danh mục đang có sản phẩm, vui lòng chuyển sản phẩm sang danh mục khác trước khi xóa", HttpStatus.CONFLICT),
-    CATEGORY_HAS_CHILDREN(1608, "Danh mục vẫn còn danh mục con, vui lòng xử lý danh mục con trước khi xóa", HttpStatus.CONFLICT),
-    INVALID_CATEGORY_PARENT(1609, "Danh mục cha không được là chính nó hoặc danh mục con của nó", HttpStatus.BAD_REQUEST),
-    INVALID_PRICE_RANGE(1610, "Giá tối đa phải lớn hơn hoặc bằng giá tối thiểu", HttpStatus.BAD_REQUEST),
+    CATEGORY_IN_USE(1607, "Category contains products; move them to another category before deleting", HttpStatus.CONFLICT),
+    CATEGORY_HAS_CHILDREN(1608, "Category has child categories; move or delete them first", HttpStatus.CONFLICT),
+    INVALID_CATEGORY_PARENT(1609, "A category cannot have itself or its descendant as its parent", HttpStatus.BAD_REQUEST),
+    INVALID_PRICE_RANGE(1610, "Maximum price must be greater than or equal to minimum price", HttpStatus.BAD_REQUEST),
+
+    ORDER_RETURN_EXISTED(1701, "Order return already exists", HttpStatus.CONFLICT),
+    ORDER_RETURN_NOT_FOUND(1702, "Order return not found", HttpStatus.NOT_FOUND),
+
+    REVIEW_NOT_FOUND(1900, "Review not found", HttpStatus.NOT_FOUND),
+    REVIEW_ALREADY_EXISTS(1901, "This purchased item has already been reviewed", HttpStatus.CONFLICT),
+    REVIEW_NOT_ALLOWED(1902, "Only items from your delivered orders can be reviewed", HttpStatus.FORBIDDEN),
 
     FILE_TOO_LARGE(1802, "File size exceeds allowed limit", HttpStatus.PAYLOAD_TOO_LARGE);
 

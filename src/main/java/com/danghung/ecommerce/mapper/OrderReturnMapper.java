@@ -11,10 +11,9 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface OrderReturnMapper {
 
-    @Mapping(target = "id", source = "orderReturn.id")
-    @Mapping(target = "createdAt", source = "orderReturn.createdAt")
-    @Mapping(target = "order", source = "orderResponse")
-    OrderReturnResponse toResponse(OrderReturn orderReturn, OrderResponse orderResponse);
+    @Mapping(target = "orderId", source = "order.id")
+    @Mapping(target = "recipientName", source = "order.recipientName")
+    OrderReturnResponse toResponse(OrderReturn orderReturn);
 
     @Mapping(target = "orderId", source = "order.id")
     @Mapping(target = "trackingNumber", source = "order.trackingNumber")

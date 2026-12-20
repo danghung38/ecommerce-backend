@@ -6,5 +6,6 @@ public enum ReturnStatus {
     WAREHOUSE_RECEIVED,
     RESTOCKED,
     REFUNDED,
+    RETURNED,
     REJECTED
 }

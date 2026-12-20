@@ -9,11 +9,12 @@ import java.time.LocalDateTime;
 
 @Builder
 public record OrderReturnResponse(String id,
-                                  OrderResponse order,
+                                  String orderId,
+                                  String recipientName,
                                   ReturnOriginType originType,
                                   String reason,
                                   String rejectionReason,
                                   BigDecimal refundAmount,
                                   ReturnStatus status,
-                                  LocalDateTime createdAt) {
+                                  LocalDateTime createdAt, Long version) {
 }
