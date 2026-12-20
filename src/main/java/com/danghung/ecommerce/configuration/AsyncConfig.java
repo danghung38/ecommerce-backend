@@ -15,7 +15,7 @@ public class AsyncConfig {
         executor.setCorePoolSize(2);
         executor.setMaxPoolSize(5);
         executor.setQueueCapacity(100);
-        executor.setThreadNamePrefix("EmailAsync-");
+        executor.setThreadNamePrefix("EmailAsync");
         return executor;
     }
 }

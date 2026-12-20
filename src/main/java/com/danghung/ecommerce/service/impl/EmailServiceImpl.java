@@ -15,6 +15,7 @@ import org.springframework.web.client.RestClientException;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 @RequiredArgsConstructor
@@ -35,23 +36,12 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     @Async("emailTaskExecutor")
-    public void sendVerificationEmail(String to, String name, String otp) {
-        send(to, "Xác thực tài khoản - TechStore", buildOtpHtml(name, otp), "Xác thực tài khoản");
+    public CompletableFuture<Boolean> sendOrderStatusEmail(String to, String name, String message) {
+        boolean success = send(to, "Cập nhật đơn hàng - TechStore", buildOrderStatusHtml(name, message), "Trạng thái đơn hàng");
+        return CompletableFuture.completedFuture(success);
     }
 
-    @Override
-    @Async("emailTaskExecutor")
-    public void sendResetPasswordEmail(String to, String name, String resetCode) {
-        send(to, "Đặt lại mật khẩu - TechStore", buildResetPasswordHtml(name, resetCode), "Đặt lại mật khẩu");
-    }
-
-    @Override
-    @Async("emailTaskExecutor")
-    public void sendOrderStatusEmail(String to, String name, String message) {
-        send(to, "Cập nhật đơn hàng - TechStore", buildOrderStatusHtml(name, message), "Trạng thái đơn hàng");
-    }
-
-    private void send(String to, String subject, String htmlContent, String type) {
+    private boolean send(String to, String subject, String htmlContent, String type) {
         Map<String, Object> body = Map.of(
                 "sender", Map.of("email", fromEmail, "name", fromName),
                 "to", List.of(Map.of("email", to)),
@@ -60,15 +50,32 @@ public class EmailServiceImpl implements EmailService {
         );
         try {
             brevoRestClient.post()
-                    .uri("/smtp/email")
-                    .header("api-key", apiKey)
-                    .body(body)
-                    .retrieve()
-                    .toBodilessEntity();
+                           .uri("/smtp/email")
+                           .header("api-key", apiKey)
+                           .body(body)
+                           .retrieve()
+                           .toBodilessEntity();
             log.info("[{}] Gửi email thành công", type);
+            return true;
         } catch (RestClientException ex) {
             log.error("[{}] Gửi email thất bại: {}", type, ex.getMessage());
+            return false;
         }
+    }
+
+
+
+
+    @Override
+    @Async("emailTaskExecutor")
+    public void sendVerificationEmail(String to, String name, String otp) {
+        send(to, "Xác thực tài khoản - TechStore", buildOtpHtml(name, otp), "Xác thực tài khoản");
+    }
+
+    @Override
+    @Async("emailTaskExecutor")
+    public void sendResetPasswordEmail(String to, String name, String resetCode) {
+        send(to, "Đặt lại mật khẩu - TechStore", buildResetPasswordHtml(name, resetCode), "Đặt lại mật khẩu");
     }
 
     private String buildOtpHtml(String name, String otp) {
