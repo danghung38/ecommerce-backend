@@ -15,10 +15,6 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
 
     boolean existsBySkuAndIdNot(String sku, String id);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select v from ProductVariant v where v.id = :id and v.deleted = false")
-    Optional<ProductVariant> findByIdForUpdate(@Param("id") String id);
-
     @EntityGraph(attributePaths = "product")
     @Query("""
             select v from ProductVariant v

@@ -12,5 +12,6 @@ public record ProductSummaryResponse(
         String description,
         String thumbnailUrl,
         Boolean isActive,
-        BigDecimal price
+        BigDecimal price,
+        Long version
 ) {}

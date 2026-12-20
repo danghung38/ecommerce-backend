@@ -14,5 +14,6 @@ public record ProductVariantResponse(
         BigDecimal price,
         Boolean isActive,
         Integer quantityInStock,
-        List<ProductVariantMediaResponse> media
+        List<ProductVariantMediaResponse> media,
+        Long version
 ) {}

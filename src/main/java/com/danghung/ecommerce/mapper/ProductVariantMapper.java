@@ -16,8 +16,10 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = "spring", uses = AwsS3Service.class)
 public interface ProductVariantMapper {
     @Mapping(target = "product", ignore = true)
+    @Mapping(target = "version", ignore = true)
     ProductVariant toVariantEntity(CreateProductVariantRequest request);
 
+    @Mapping(target = "version", ignore = true)
     void update(UpdateProductVariantRequest request, @MappingTarget ProductVariant productVariant);
 
     @Mapping(target = "productVariant", ignore = true)

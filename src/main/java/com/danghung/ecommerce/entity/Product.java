@@ -21,6 +21,10 @@ import org.hibernate.type.SqlTypes;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Product extends BaseEntity {
 
+    @Version
+    @Column(nullable = false)
+    Long version;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "category_id", nullable = false, foreignKey = @ForeignKey(name = "fk_products_category"))
     Category category;

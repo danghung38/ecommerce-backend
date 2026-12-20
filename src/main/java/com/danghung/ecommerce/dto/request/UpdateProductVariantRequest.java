@@ -18,7 +18,9 @@ public record UpdateProductVariantRequest(
         @NotNull(message = "INVALID_NULL")
         @DecimalMin(value = "0.00", message = "INVALID_NON_NEGATIVE")
         @Digits(integer = 13, fraction = 2, message = "INVALID_DATA_TYPE") BigDecimal price,
-        List<@Valid CreateProductVariantMediaRequest> media) {
+        List<@Valid CreateProductVariantMediaRequest> media,
+        @NotNull(message = "INVALID_NULL")
+        @PositiveOrZero(message = "INVALID_NON_NEGATIVE") Long version) {
     public UpdateProductVariantRequest {
         if (sku != null) sku = sku.trim();
         if (variantName != null) variantName = variantName.trim();

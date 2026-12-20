@@ -14,8 +14,10 @@ import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring", uses = AwsS3Service.class)
 public interface ProductMapper {
+    @Mapping(target = "version", ignore = true)
     Product toEntity(ProductRequest request);
 
+    @Mapping(target = "version", ignore = true)
     void update(ProductRequest request, @MappingTarget Product product);
 
     @Mapping(target = "categoryId", source = "category.id")

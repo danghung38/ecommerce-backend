@@ -27,8 +27,7 @@ import org.springframework.web.bind.annotation.*;
 public class ProductController {
     ProductService productService;
 
-    @Operation(summary = "Search active products with pagination",
-            description = "Filters by name, category (including direct child categories), and a price range matched by at least one active variant. Returns the lowest matching variant price, or the lowest active price when no price filter is supplied.")
+    @Operation(summary = "List products")
     @GetMapping
     public ApiResponse<PageResponse<ProductSummaryResponse>> getAll(
             @Valid @ModelAttribute @ParameterObject ProductFilterRequest request) {
@@ -39,8 +38,7 @@ public class ProductController {
                 .build();
     }
 
-    @Operation(summary = "Get products for administration",
-            description = "Includes active and inactive products, excluding soft-deleted products. Supports the same filters and pagination as the public catalog. Admin only.")
+    @Operation(summary = "List all products for admin")
     @GetMapping("/admin")
     public ApiResponse<PageResponse<ProductSummaryResponse>> getAllForAdmin(
             @Valid @ModelAttribute @ParameterObject ProductFilterRequest request) {
@@ -50,7 +48,9 @@ public class ProductController {
                 .build();
     }
 
-    @Operation(summary = "Get product detail with all active variants and media")
+
+
+    @Operation(summary = "Get a product by ID")
     @GetMapping("/{productId}")
     public ApiResponse<ProductDetailResponse> getById(@PathVariable String productId) {
         return ApiResponse.<ProductDetailResponse>builder()
@@ -60,7 +60,9 @@ public class ProductController {
                 .build();
     }
 
-    @Operation(summary = "Create a product with its thumbnail object key")
+
+
+    @Operation(summary = "Create a product")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<ProductResponse> create(@RequestBody @Valid ProductRequest request) {
@@ -71,8 +73,9 @@ public class ProductController {
                 .build();
     }
 
-    @Operation(summary = "Update a product",
-            description = "Updates name, description, thumbnail object key and category. A new category must be active and not deleted. Admin only.")
+
+
+    @Operation(summary = "Update a product")
     @PutMapping("/{productId}")
     public ApiResponse<ProductResponse> update(@PathVariable String productId,
                                               @RequestBody @Valid ProductRequest request) {
@@ -82,7 +85,9 @@ public class ProductController {
                 .build();
     }
 
-    @Operation(summary = "Enable or disable a product", description = "Admin only.")
+
+
+    @Operation(summary = "Update product status")
     @PatchMapping("/{productId}/status")
     public ApiResponse<ProductResponse> updateStatus(@PathVariable String productId,
                                                     @RequestBody @Valid UpdateStatusRequest request) {
@@ -92,11 +97,12 @@ public class ProductController {
                 .build();
     }
 
-    @Operation(summary = "Soft delete a product",
-            description = "Soft deletes and disables the product and all its variants. Admin only.")
+
+
+    @Operation(summary = "Soft delete a product")
     @DeleteMapping("/{productId}")
-    public ApiResponse<Void> delete(@PathVariable String productId) {
-        productService.delete(productId);
+    public ApiResponse<Void> delete(@PathVariable String productId, @RequestParam Long version) {
+        productService.delete(productId, version);
         return ApiResponse.<Void>builder()
                 .message("Product deleted successfully")
                 .build();

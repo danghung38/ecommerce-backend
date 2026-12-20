@@ -21,5 +21,5 @@ public interface ProductService {
 
     ProductResponse updateStatus(String productId, UpdateStatusRequest request);
 
-    void delete(String productId);
+    void delete(String productId, Long version);
 }

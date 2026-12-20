@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import static com.danghung.ecommerce.utils.VersionUtil.checkVersion;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -70,15 +71,7 @@ public class ProductVariantServiceImpl implements ProductVariantService {
         return getResponses(productVariantRepository.findByProductId(productId, false));
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Map<String, String> getThumbnailUrls(List<String> variantIds) {
-        if (variantIds.isEmpty()) return Map.of();
-        return productVariantMediaRepository.findByVariantIds(variantIds).stream()
-                .filter(media -> media.getMediaType() == MediaType.IMAGE)
-                .collect(Collectors.toMap(media -> media.getProductVariant().getId(),
-                        media -> productVariantMapper.toMediaResponse(media).mediaUrl(), (first, ignored) -> first));
-    }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -108,7 +101,8 @@ public class ProductVariantServiceImpl implements ProductVariantService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public ProductVariantResponse update(String variantId, UpdateProductVariantRequest request) {
-        ProductVariant variant = getVariantForUpdate(variantId);
+        ProductVariant variant = getVariant(variantId);
+        checkVersion(request.version(), variant.getVersion());
         if (productVariantRepository.existsBySkuAndIdNot(request.sku(), variantId)) {
             throw new AppException(ErrorCode.PRODUCT_SKU_EXISTED);
         }
@@ -117,7 +111,9 @@ public class ProductVariantServiceImpl implements ProductVariantService {
         if (request.media() != null) {
             media.forEach(item -> item.setDeleted(true));
             media = saveMedia(variant, request.media());
+            variant.setUpdatedAt(java.time.LocalDateTime.now());
         }
+        productVariantRepository.flush();
         return toResponse(variant, media);
     }
 
@@ -125,22 +121,25 @@ public class ProductVariantServiceImpl implements ProductVariantService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public ProductVariantResponse updateStatus(String variantId, UpdateStatusRequest request) {
-        ProductVariant variant = getVariantForUpdate(variantId);
+        ProductVariant variant = getVariant(variantId);
+        checkVersion(request.version(), variant.getVersion());
         variant.setIsActive(request.isActive());
+        productVariantRepository.flush();
         return toResponse(variant, productVariantMediaRepository.findByVariantIds(List.of(variantId)));
     }
 
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
-    public void delete(String variantId) {
-        getVariantForUpdate(variantId).softDelete();
+    public void delete(String variantId, Long version) {
+        ProductVariant variant = getVariant(variantId);
+        checkVersion(version, variant.getVersion());
+        variant.softDelete();
     }
 
-    private ProductVariant getVariantForUpdate(String variantId) {
-        productRepository.findByVariantIdForUpdate(variantId)
-                         .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_VARIANT_NOT_FOUND));
-        return productVariantRepository.findByIdForUpdate(variantId)
+    private ProductVariant getVariant(String variantId) {
+        return productVariantRepository.findByIdAndDeletedFalse(variantId)
+                                       .filter(variant -> !Boolean.TRUE.equals(variant.getProduct().getDeleted()))
                                        .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_VARIANT_NOT_FOUND));
     }
 
@@ -160,5 +159,15 @@ public class ProductVariantServiceImpl implements ProductVariantService {
         int stock = inventoryRepository.findByProductVariant_Id(variant.getId())
                                        .map(Inventory::getQuantityInStock).orElse(0);
         return productVariantMapper.toVariantResponse(variant, media, stock);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, String> getThumbnailUrls(List<String> variantIds) {
+        if (variantIds.isEmpty()) return Map.of();
+        return productVariantMediaRepository.findByVariantIds(variantIds).stream()
+                                            .filter(media -> media.getMediaType() == MediaType.IMAGE)
+                                            .collect(Collectors.toMap(media -> media.getProductVariant().getId(),
+                                                    media -> productVariantMapper.toMediaResponse(media).mediaUrl(), (first, ignored) -> first));
     }
 }

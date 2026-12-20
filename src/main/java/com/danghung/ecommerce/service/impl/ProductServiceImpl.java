@@ -20,8 +20,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
+import static com.danghung.ecommerce.utils.VersionUtil.checkVersion;
 
 @Service
 @RequiredArgsConstructor
@@ -39,7 +41,7 @@ public class ProductServiceImpl implements ProductService {
     public ProductResponse create(ProductRequest request) {
         Product product = productMapper.toEntity(request);
         product.setCategory(getActiveCategory(request.categoryId()));
-        return productMapper.toResponse(productRepository.save(product));
+        return productMapper.toResponse(productRepository.saveAndFlush(product));
     }
 
     @Override
@@ -64,8 +66,12 @@ public class ProductServiceImpl implements ProductService {
 
         Pageable pageable = PageUtil.createPageable(request.pageNo(), request.pageSize(), request.sortBy(),
                 "id", "name", "createdAt", "updatedAt");
-        Page<ProductSummaryResponse> page = productRepository.findCatalog(request.categoryId(), request.keyword(),
-                request.minPrice(), request.maxPrice(), activeOnly, pageable).map(productMapper::toSummary);
+        List<String> categoryIds = request.categoryIds() == null ? List.of()
+                : request.categoryIds().stream()
+                .filter(StringUtils::hasText).map(String::trim).distinct().toList();
+        Page<ProductSummaryResponse> page = productRepository.findCatalog(activeOnly, !categoryIds.isEmpty(), categoryIds, request.keyword(),
+                                                              request.minPrice(), request.maxPrice(), pageable)
+                                                             .map(productMapper::toSummary);
 
         return PageResponse.<ProductSummaryResponse>builder()
                            .pageNo(page.getNumber() + 1)
@@ -90,36 +96,40 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public ProductResponse update(String productId, ProductRequest request) {
-        Product product = getProductForUpdate(productId);
+        Product product = getProduct(productId);
+        checkVersion(request.version(), product.getVersion());
         if (!product.getCategory().getId().equals(request.categoryId())) {
             product.setCategory(getActiveCategory(request.categoryId()));
         }
         productMapper.update(request, product);
-        return productMapper.toResponse(product);
+        return productMapper.toResponse(productRepository.saveAndFlush(product));
     }
 
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
     public ProductResponse updateStatus(String productId, UpdateStatusRequest request) {
-        Product product = getProductForUpdate(productId);
+        Product product = getProduct(productId);
+        checkVersion(request.version(), product.getVersion());
         product.setIsActive(request.isActive());
-        return productMapper.toResponse(product);
+        return productMapper.toResponse(productRepository.saveAndFlush(product));
     }
 
     @Override
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
-    public void delete(String productId) {
-        Product product = getProductForUpdate(productId);
+    public void delete(String productId, Long version) {
+        Product product = productRepository.findByIdForUpdate(productId)
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
+        checkVersion(version, product.getVersion());
         product.setDeleted(true);
         product.setIsActive(false);
 
         productVariantRepository.findByProductId(productId, false).forEach(ProductVariant::softDelete);
     }
 
-    private Product getProductForUpdate(String productId) {
-        return productRepository.findByIdForUpdate(productId)
+    private Product getProduct(String productId) {
+        return productRepository.findByIdAndDeletedFalse(productId)
                                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
     }
 
